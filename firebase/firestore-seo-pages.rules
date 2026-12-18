@@ -1,0 +1,50 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Moksh Travel – Firestore rules for the SEO Pages module.
+//
+// HOW TO USE (do NOT replace your whole rules file – your existing collections
+// such as bookings, siteContent, etc. need their current rules):
+//   1. Firebase Console → Firestore Database → Rules.
+//   2. Paste the helper function and the three `match` blocks below INSIDE your existing
+//        match /databases/{database}/documents { ... }
+//   3. Replace REPLACE_WITH_YOUR_ADMIN_EMAIL with the e-mail address(es) you use to sign in
+//      to the admin panel. Click Publish.
+// ─────────────────────────────────────────────────────────────────────────────
+
+    // Only these signed-in e-mail addresses are administrators for SEO pages.
+    function isSeoAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['REPLACE_WITH_YOUR_ADMIN_EMAIL'];
+    }
+
+    function validSeoPage(d) {
+      return d.id is number
+        && d.slug is string && d.slug.size() > 0 && d.slug.size() <= 100
+        && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && d.status in ['draft', 'published', 'archived']
+        && d.fromCity is string && d.fromCity.size() > 0
+        && d.toCity is string && d.toCity.size() > 0
+        && d.title is string && d.title.size() > 0;
+    }
+
+    // SEO page records. Public visitors / the site build can read ONLY published pages
+    // (drafts and archived pages are readable only by admins). Only admins can write.
+    match /seoPages/{pageId} {
+      allow read: if isSeoAdmin() || resource.data.status == 'published';
+      allow create, update: if isSeoAdmin()
+        && validSeoPage(request.resource.data)
+        && pageId == string(request.resource.data.id);
+      allow delete: if isSeoAdmin();
+    }
+
+    // One document per slug. Creating a duplicate fails, so two pages can never share a slug.
+    match /seoSlugs/{slug} {
+      allow read: if isSeoAdmin();
+      allow create: if isSeoAdmin() && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+      allow update: if false;
+      allow delete: if isSeoAdmin();
+    }
+
+    // Auto-increment counter for the numeric ID column.
+    match /seoMeta/{docId} {
+      allow read, write: if isSeoAdmin();
+    }

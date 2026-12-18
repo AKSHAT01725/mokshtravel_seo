@@ -1,0 +1,23 @@
+/* Moksh Travel – styles that only apply to admin-generated SEO pages.
+   Loaded after /css/style.css; reuses the existing route-page design tokens. */
+body.pg-route .service-detail-head h2{font-family:'Space Grotesk';font-size:clamp(21px,2.6vw,28px);font-weight:700;color:var(--ice);margin-bottom:12px}
+body.pg-route .service-detail-head h2 em{font-style:normal;color:var(--gold)}
+body.pg-route .seo-rich{font-size:14.5px;color:var(--mute);line-height:1.75;max-width:820px}
+body.pg-route .seo-rich p{margin:0 0 16px}
+body.pg-route .seo-rich h3{font-family:'Space Grotesk';font-size:clamp(17px,2vw,21px);color:var(--ice);margin:22px 0 10px}
+body.pg-route .seo-rich h4{font-family:'Space Grotesk';font-size:16px;color:var(--ice);margin:18px 0 8px}
+body.pg-route .seo-rich ul,body.pg-route .seo-rich ol{margin:0 0 16px 22px;padding:0}
+body.pg-route .seo-rich li{margin-bottom:8px}
+body.pg-route .seo-rich a{color:var(--gold);font-weight:600}
+body.pg-route .seo-rich strong{color:var(--ice)}
+body.pg-route .seo-rich img{max-width:100%;height:auto;border-radius:12px;margin:8px 0}
+body.pg-route .seo-rich blockquote{border-left:3px solid var(--gold);margin:0 0 16px;padding:4px 0 4px 16px}
+body.pg-route .seo-rich table{width:100%;border-collapse:collapse;margin:0 0 16px;display:block;overflow-x:auto}
+body.pg-route .seo-rich th,body.pg-route .seo-rich td{border:1px solid var(--line-2);padding:9px 12px;text-align:left;font-size:14px}
+body.pg-route .seo-rich th{background:var(--surface)}
+body.pg-route .faq-answer-inner p{margin:0 0 10px}
+body.pg-route .faq-answer-inner a{color:var(--gold);font-weight:600}
+body.pg-route .seo-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+body.pg-route .seo-gallery figure{margin:0}
+body.pg-route .seo-gallery img{width:100%;height:auto;border-radius:12px;display:block}
+body.pg-route .seo-gallery figcaption{font-size:12.5px;color:var(--mute);margin-top:6px}

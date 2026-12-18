@@ -1,0 +1,50 @@
+name: SEO pages
+
+# Generates public pages + sitemap entries from the "seoPages" collection (published records only)
+# and commits them to main, which GitHub Pages then deploys.
+on:
+  schedule:
+    - cron: '*/10 * * * *'        # about every 10 minutes (GitHub may delay scheduled runs)
+  workflow_dispatch:               # "Run workflow" button (publish immediately)
+    inputs:
+      force:
+        description: 'Allow removing many generated pages in one run'
+        type: boolean
+        default: false
+  repository_dispatch:
+    types: [seo-pages-updated]     # optional: trigger from a Cloud Function / script
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate SEO pages
+        run: node scripts/seo/build-seo-pages.mjs ${{ inputs.force == true && '--force' || '' }}
+      - name: Refresh existing-pages index (used by the admin import tool)
+        run: node scripts/seo/scan-existing.mjs
+      - name: Commit changes
+        run: |
+          git config user.name  "moksh-seo-bot"
+          git config user.email "moksh-seo-bot@users.noreply.github.com"
+          git add -A -- '*.html' sitemap.xml seo-existing-index.json scripts/seo/manifest.json
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "chore(seo): update generated SEO pages [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

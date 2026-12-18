@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Moksh Travel</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --navy:       #0a1628;
+  --ink:        #0d1f3a;
+  --ink-2:      #112646;
+  --surface:    #0f2042;
+  --line:       rgba(255,255,255,0.08);
+  --line-2:     rgba(255,255,255,0.14);
+  --amber:      #ffb400;
+  --amber-dim:  rgba(255,180,0,0.14);
+  --teal:       #3ddc97;
+  --teal-dim:   rgba(61,220,151,0.14);
+  --red:        #ff5c5c;
+  --red-dim:    rgba(255,92,92,0.14);
+  --ice:        #eef1f7;
+  --mute:       #7e8ba3;
+  --mute-2:     #586580;
+  --radius:     14px;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{
+  font-family:'Inter',Arial,sans-serif;
+  background: var(--navy);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(255,180,0,0.05), transparent 45%),
+    radial-gradient(circle at 100% 30%, rgba(61,220,151,0.04), transparent 50%);
+  color: var(--ice);
+  min-height:100vh;
+}
+.mono, .num{ font-family:'Space Grotesk',monospace; }
+
+/* ══════════════ LOGIN ══════════════ */
+
+
+#loginScreen{
+  position:fixed; inset:0;
+  background: var(--navy);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.025) 40px),
+    radial-gradient(circle at 50% 20%, rgba(255,180,0,0.08), transparent 55%);
+  display:flex; align-items:center; justify-content:center;
+  z-index:9999;
+}
+
+.login-logo{
+  display:flex; align-items:center; justify-content:center;
+  margin-bottom:18px;
+}
+.login-logo img{
+  width:56px; height:56px;
+  border-radius:12px;
+  background:white;
+  padding:4px;
+  box-shadow:0 8px 24px rgba(255,180,0,0.15);
+}
+
+.brand-mark img{
+  width:34px; height:34px;
+  border-radius:8px;
+  background:white;
+  padding:2px;
+  flex-shrink:0;
+}
+
+.login-box{
+  width:400px; max-width:92vw;
+  background: var(--ink);
+  border:1px solid var(--line-2);
+  border-radius: var(--radius);
+  padding:44px 38px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.5);
+  position:relative;
+}
+.login-box::before{
+  content:'';
+  position:absolute; top:0; left:18%; right:18%; height:2px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);
+}
+.login-eyebrow{
+  font-family:'Space Grotesk';
+  font-size:11px;
+  letter-spacing:2.5px;
+  color:var(--amber);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.login-box h1{
+  font-family:'Space Grotesk';
+  font-size:26px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+.login-box .sub{
+  color:var(--mute);
+  font-size:13.5px;
+  margin-bottom:32px;
+}
+.field{ margin-bottom:16px; }
+.field label{
+  display:block;
+  font-size:11.5px;
+  color:var(--mute);
+  margin-bottom:7px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+.field input{
+  width:100%;
+  padding:13px 15px;
+  background: rgba(255,255,255,0.04);
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:var(--ice);
+  font-size:14.5px;
+  outline:none;
+  transition:.2s;
+  font-family:'Inter';
+}
+.field input:focus{
+  border-color:var(--amber);
+  background:rgba(255,180,0,0.05);
+}
+.login-btn{
+  width:100%;
+  padding:14px;
+  background:var(--amber);
+  color:#10171c;
+  border:none;
+  border-radius:9px;
+  font-weight:700;
+  font-size:15px;
+  cursor:pointer;
+  margin-top:8px;
+  transition:.2s;
+  font-family:'Space Grotesk';
+}
+.login-btn:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+.login-btn:disabled{ opacity:.55; cursor:default; transform:none; }
+#loginError{
+  color:var(--red);
+  font-size:13px;
+  margin-top:14px;
+  display:none;
+  padding:10px 13px;
+  background:var(--red-dim);
+  border-radius:8px;
+  border:1px solid rgba(255,92,92,0.25);
+}
+
+/* ══════════════ SHELL ══════════════ */
+#adminApp{ display:none; }
+
+/* ── DASHBOARD BRIEFING BANNER ── */
+.briefing{
+  position:relative; overflow:hidden;
+  background:linear-gradient(135deg, var(--ink-2) 0%, var(--navy) 100%);
+  border:1px solid var(--line-2);
+  border-radius:18px;
+  padding:30px 32px;
+  margin-bottom:22px;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:24px; flex-wrap:wrap;
+}
+.briefing::before{
+  content:''; position:absolute; top:0; left:10%; right:10%; height:2px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);
+}
+.briefing::after{
+  content:''; position:absolute; right:-60px; top:-60px; width:220px; height:220px;
+  border-radius:50%; background:radial-gradient(circle, rgba(255,180,0,0.14), transparent 70%);
+  pointer-events:none;
+}
+.briefing-date{ font-family:'Space Grotesk'; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--teal); margin-bottom:8px; display:flex; align-items:center; gap:7px; position:relative; z-index:1; }
+.briefing-date .pip{ width:6px; height:6px; border-radius:50%; background:var(--teal); animation:pulse 1.4s infinite; }
+.briefing h2{ font-family:'Space Grotesk'; font-size:24px; font-weight:700; margin-bottom:6px; position:relative; z-index:1; }
+.briefing p{ color:var(--mute); font-size:13.5px; max-width:420px; position:relative; z-index:1; }
+.briefing-actions{ display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1; }
+.briefing-btn{
+  display:flex; align-items:center; gap:8px;
+  padding:11px 18px; border-radius:10px; font-size:13px; font-weight:700;
+  cursor:pointer; transition:.2s; border:1px solid var(--line-2);
+  background:rgba(255,255,255,0.04); color:var(--ice); white-space:nowrap;
+}
+.briefing-btn:hover{ border-color:var(--amber); color:var(--amber); }
+.briefing-btn.primary{ background:var(--amber); color:#1a1200; border-color:var(--amber); }
+.briefing-btn.primary:hover{ filter:brightness(1.1); color:#1a1200; }
+@media(max-width:640px){ .briefing{ padding:24px 20px; } }
+
+/* ── STAT CARD ACCENT + FOOTER ── */
+.stat-card::before{
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:var(--accent, var(--amber));
+}
+.stat-foot{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:14px; padding-top:12px; border-top:1px solid var(--line);
+  font-size:11.5px; position:relative; z-index:1;
+}
+.stat-foot a{ color:var(--amber); text-decoration:none; font-weight:600; cursor:pointer; }
+.stat-foot a:hover{ text-decoration:underline; }
+.stat-foot .trend{ color:var(--mute-2); font-family:'Space Grotesk'; }
+.stat-foot .trend.up{ color:var(--teal); }
+
+.sidebar{
+  position:fixed; left:0; top:0; bottom:0;
+  width:240px;
+  background:var(--ink);
+  border-right:1px solid var(--line);
+  display:flex; flex-direction:column;
+  z-index:100;
+  transition:.3s;
+}
+.brand{
+  padding:26px 22px 22px;
+  border-bottom:1px solid var(--line);
+}
+.brand-mark{
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:4px;
+}
+.brand-mark .dot{
+  width:9px; height:9px; border-radius:50%;
+  background:var(--teal);
+  box-shadow:0 0 0 4px var(--teal-dim);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{ 50%{opacity:.4;} }
+.brand h2{
+  font-family:'Space Grotesk';
+  font-size:15.5px;
+  letter-spacing:.5px;
+}
+.brand span{
+  font-size:11.5px; color:var(--mute); display:block; margin-top:5px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:13px;
+  padding:14px 22px;
+  color:var(--mute);
+  cursor:pointer;
+  transition:.18s;
+  font-size:13.5px;
+  font-weight:500;
+  border-left:3px solid transparent;
+}
+.nav-item:hover{ color:var(--ice); background:rgba(255,255,255,0.03); }
+.nav-item.active{
+  color:var(--amber);
+  border-left-color:var(--amber);
+  background:var(--amber-dim);
+}
+.nav-item i{ width:16px; text-align:center; font-size:13px; }
+.nav-count{
+  margin-left:auto;
+  background:rgba(255,255,255,0.08);
+  color:var(--mute);
+  font-size:11px;
+  padding:1px 7px;
+  border-radius:10px;
+  font-family:'Space Grotesk';
+}
+.nav-item.active .nav-count{ background:rgba(255,180,0,0.2); color:var(--amber); }
+.sidebar-bottom{
+  margin-top:auto;
+  padding:18px 22px;
+  border-top:1px solid var(--line);
+}
+.admin-id{
+  font-size:11.5px; color:var(--mute-2); margin-bottom:12px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.logout-btn{
+  display:flex; align-items:center; gap:9px;
+  color:var(--red);
+  cursor:pointer; font-size:13px; font-weight:600;
+}
+.logout-btn:hover{ opacity:.8; }
+
+.main{ margin-left:240px; padding:28px 32px 50px; min-height:100vh; }
+
+/* DISPATCH TICKER — signature element */
+.ticker{
+  display:flex; align-items:center; gap:14px;
+  background:linear-gradient(90deg, var(--ink-2), var(--ink));
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:11px 18px;
+  margin-bottom:24px;
+  font-size:12.5px;
+  overflow:hidden;
+  position:relative;
+}
+.ticker-label{
+  font-family:'Space Grotesk';
+  font-size:10.5px;
+  letter-spacing:1.5px;
+  color:var(--teal);
+  text-transform:uppercase;
+  flex-shrink:0;
+  display:flex; align-items:center; gap:7px;
+}
+.ticker-label .pip{
+  width:6px; height:6px; border-radius:50%; background:var(--teal);
+  animation:pulse 1.4s infinite;
+}
+.ticker-msg{
+  color:var(--mute); flex:1;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ticker-msg b{ color:var(--ice); font-weight:600; }
+.ticker-time{ color:var(--mute-2); font-family:'Space Grotesk'; flex-shrink:0; }
+
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:26px;
+  flex-wrap:wrap; gap:14px;
+}
+.topbar h1{
+  font-family:'Space Grotesk';
+  font-size:23px; font-weight:700;
+}
+.topbar-right{ display:flex; align-items:center; gap:12px; }
+.refresh-btn{
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--line);
+  color:var(--mute);
+  padding:9px 14px;
+  border-radius:8px;
+  font-size:12.5px;
+  cursor:pointer;
+  display:flex; align-items:center; gap:7px;
+  transition:.2s;
+}
+.refresh-btn:hover{ color:var(--ice); border-color:var(--line-2); }
+.refresh-btn.spinning i{ animation:spin 0.8s linear infinite; }
+@keyframes spin{ 100%{ transform:rotate(360deg); } }
+
+.page{ display:none; }
+.page.active{ display:block; animation:fadeIn .25s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+/* STAT CARDS */
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:16px;
+  margin-bottom:26px;
+}
+.stat-card{
+  background:var(--ink);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  position:relative;
+  overflow:hidden;
+}
+.stat-card::after{
+  content:''; position:absolute; right:-30px; top:-30px;
+  width:100px; height:100px; border-radius:50%;
+  background:var(--accent-glow, rgba(255,180,0,0.08));
+  filter:blur(10px);
+}
+.stat-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.stat-icon{
+  width:38px; height:38px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px;
+}
+.stat-icon.amber{ background:var(--amber-dim); color:var(--amber); }
+.stat-icon.teal { background:var(--teal-dim); color:var(--teal); }
+.stat-icon.red  { background:var(--red-dim); color:var(--red); }
+.stat-icon.blue { background:rgba(120,160,255,0.14); color:#7fa3ff; }
+.stat-trend{ font-size:11px; color:var(--mute-2); font-family:'Space Grotesk'; }
+.stat-num{ font-family:'Space Grotesk'; font-size:30px; font-weight:700; line-height:1; }
+.stat-label{ font-size:12px; color:var(--mute); margin-top:6px; }
+
+/* TABLE CARD */
+.table-card{
+  background:var(--ink);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-bottom:22px;
+}
+.table-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 22px;
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap; gap:10px;
+}
+.table-header h3{
+  font-family:'Space Grotesk';
+  font-size:14.5px; font-weight:600;
+  display:flex; align-items:center; gap:9px;
+}
+.table-header h3 i{ color:var(--amber); }
+.table-actions{ display:flex; gap:9px; }
+.btn-sm{
+  padding:8px 14px;
+  border-radius:8px;
+  border:none;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s;
+  display:flex; align-items:center; gap:6px;
+  font-family:'Inter';
+}
+.btn-amber{ background:var(--amber); color:#1a1200; }
+.btn-amber:hover{ filter:brightness(1.1); }
+.btn-outline{ background:transparent; border:1px solid var(--line-2); color:var(--ice); }
+.btn-outline:hover{ border-color:var(--amber); color:var(--amber); }
+.btn-danger-outline{ background:transparent; border:1px solid rgba(255,92,92,0.35); color:var(--red); }
+.btn-danger-outline:hover{ background:var(--red); color:white; border-color:var(--red); }
+
+.table-wrap{ overflow-x:auto; }
+table{ width:100%; border-collapse:collapse; font-size:13px; }
+th{
+  background:rgba(255,255,255,0.02);
+  padding:11px 16px;
+  text-align:left;
+  color:var(--mute);
+  font-weight:600;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  white-space:nowrap;
+  font-family:'Space Grotesk';
+}
+td{ padding:13px 16px; border-top:1px solid var(--line); vertical-align:top; }
+tr.data-row{ transition:.15s; }
+tr.data-row:hover td{ background:rgba(255,255,255,0.018); }
+.tag{
+  display:inline-block; padding:3px 10px; border-radius:20px;
+  font-size:10.5px; font-weight:700; letter-spacing:.3px;
+  font-family:'Space Grotesk';
+}
+.tag-teal { background:var(--teal-dim); color:var(--teal); }
+.tag-amber{ background:var(--amber-dim); color:var(--amber); }
+.tag-blue { background:rgba(120,160,255,0.14); color:#7fa3ff; }
+
+.del-btn{
+  background:transparent; border:1px solid rgba(255,92,92,0.3); color:var(--red);
+  padding:6px 10px; border-radius:7px; cursor:pointer; font-size:12px; transition:.2s;
+}
+.del-btn:hover{ background:var(--red); color:white; }
+.call-link{ color:var(--amber); text-decoration:none; font-family:'Space Grotesk'; }
+
+.empty-row td{ text-align:center; padding:46px; color:var(--mute); }
+.empty-icon{ font-size:32px; margin-bottom:10px; opacity:.6; }
+.loading-row td{ text-align:center; padding:46px; color:var(--mute); }
+
+/* SEARCH BAR */
+.search-bar{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+.search-bar input{
+  flex:1; min-width:200px;
+  padding:11px 16px;
+  background:var(--ink);
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:var(--ice);
+  font-size:13.5px;
+  outline:none;
+  transition:.2s;
+  font-family:'Inter';
+}
+.search-bar input:focus{ border-color:var(--amber); }
+.search-bar select{
+  padding:11px 14px;
+  background:var(--ink);
+  border:1px solid var(--line);
+  border-radius:9px;
+  color:var(--ice);
+  font-size:13.5px;
+  outline:none;
+  cursor:pointer;
+}
+
+/* SETTINGS */
+.settings-card{
+  background:var(--ink); border:1px solid var(--line);
+  border-radius:var(--radius); padding:26px; margin-bottom:18px;
+}
+.settings-card h3{
+  font-family:'Space Grotesk'; font-size:14.5px; margin-bottom:18px; color:var(--amber);
+  display:flex; align-items:center; gap:9px;
+}
+.settings-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 0; border-bottom:1px solid var(--line); gap:14px; flex-wrap:wrap;
+}
+.settings-row:last-child{ border:none; }
+.settings-row label{ font-size:13.5px; }
+.settings-row span{ font-size:11.5px; color:var(--mute); margin-top:3px; display:block; }
+.settings-val{ color:var(--mute); font-size:13px; font-family:'Space Grotesk'; }
+
+/* TOAST */
+.toast{
+  position:fixed; top:22px; right:22px;
+  background:var(--ink-2); border:1px solid var(--line-2);
+  border-left:3px solid var(--amber);
+  color:white; padding:14px 20px; border-radius:10px;
+  font-size:13.5px; z-index:99999;
+  opacity:0; transform:translateX(30px); transition:.3s;
+  pointer-events:none; max-width:320px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.toast.show{ opacity:1; transform:translateX(0); }
+
+/* MOBILE */
+.hamburger-admin{ display:none; font-size:20px; cursor:pointer; color:var(--ice); }
+@media(max-width:768px){
+  .sidebar{ transform:translateX(-100%); }
+  .sidebar.open{ transform:translateX(0); box-shadow:20px 0 50px rgba(0,0,0,0.5); }
+  .main{ margin-left:0; padding:22px 16px 50px; }
+  .hamburger-admin{ display:block; }
+  .stats-row{ grid-template-columns:1fr 1fr; }
+  .ticker-msg{ display:none; }
+}
+/* ===== MT admin layout: persistent left panel + top navbar (theme colours unchanged) ===== */
+#adminApp .sidebar{ overflow-y:auto; transition:transform .3s; }
+#adminApp .sidebar.open{ transform:translateX(0); box-shadow:20px 0 50px rgba(0,0,0,0.5); }
+#adminApp .main{ transition:margin-left .3s; }
+@media(min-width:992px){
+  #adminApp .sidebar{ transform:translateX(0); }
+  #adminApp .main{ margin-left:250px; padding:22px 30px 50px; }
+  #adminApp .sidebar{ width:250px; }
+  body.sb-collapsed #adminApp .sidebar{ transform:translateX(-100%); }
+  body.sb-collapsed #adminApp .main{ margin-left:0; }
+}
+#adminApp .brand{ padding:22px 18px 18px; text-align:center; }
+#adminApp .brand-mark{ flex-direction:column; justify-content:center; gap:9px; margin:0; }
+#adminApp .brand-mark img{ width:44px; height:44px; border-radius:10px; }
+#adminApp .brand-text h2{ font-size:18px; letter-spacing:.2px; margin:0; color:var(--ice); }
+#adminApp .brand-text small{ display:block; font-size:10.5px; letter-spacing:2.2px; color:var(--mute); margin-top:4px; font-weight:600; }
+#adminApp .brand + .nav-item{ margin-top:14px; }
+#adminApp .nav-item{ margin:3px 12px; padding:11px 14px; border-left:0; border-radius:10px; gap:12px; }
+#adminApp .nav-item i{ width:18px; font-size:14px; }
+#adminApp .nav-item.active{ background:var(--amber); color:var(--navy); font-weight:600; border-left:0; box-shadow:0 6px 16px rgba(255,180,0,.22); }
+#adminApp .nav-item.active .nav-count{ background:rgba(10,22,40,.2); color:var(--navy); }
+#adminApp .sidebar-bottom{ padding:16px 18px; }
+#adminApp .topbar{ position:sticky; top:0; z-index:60; background:var(--ink); border:1px solid var(--line); border-radius:12px; padding:11px 16px; margin-bottom:18px; }
+#adminApp .tb-left{ display:flex; align-items:center; gap:16px; min-width:0; }
+#adminApp .hamburger-admin{ display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:9px; background:rgba(255,255,255,0.05); border:1px solid var(--line); font-size:16px; flex-shrink:0; }
+#adminApp .hamburger-admin:hover{ border-color:var(--line-2); }
+#adminApp .tb-title h1{ font-size:19px; line-height:1.2; }
+#adminApp .crumbs{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); margin-top:3px; }
+#adminApp .crumbs i{ font-size:11px; }
+#adminApp .crumbs b{ color:var(--amber); font-weight:600; }
+#adminApp .admin-menu{ position:relative; }
+#adminApp .admin-chip{ display:flex; align-items:center; gap:9px; background:rgba(255,255,255,0.05); border:1px solid var(--line); color:var(--ice); padding:5px 12px 5px 5px; border-radius:30px; cursor:pointer; font-size:12.5px; font-family:inherit; }
+#adminApp .admin-chip:hover{ border-color:var(--line-2); }
+#adminApp .admin-chip .fa-chevron-down{ font-size:10px; color:var(--mute); }
+#adminApp .avatar{ width:28px; height:28px; border-radius:50%; background:var(--amber); color:var(--navy); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+#adminApp .admin-drop{ display:none; position:absolute; right:0; top:calc(100% + 8px); min-width:210px; background:var(--ink-2); border:1px solid var(--line-2); border-radius:12px; box-shadow:0 18px 40px rgba(0,0,0,0.45); padding:8px; z-index:200; }
+#adminApp .admin-menu.open .admin-drop{ display:block; }
+#adminApp .admin-drop-email{ font-size:11.5px; color:var(--mute); padding:8px 10px 10px; border-bottom:1px solid var(--line); margin-bottom:6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#adminApp .admin-drop a{ display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; color:var(--ice); font-size:13px; cursor:pointer; text-decoration:none; }
+#adminApp .admin-drop a:hover{ background:rgba(255,255,255,0.06); }
+#adminApp .admin-drop a.danger{ color:var(--red); }
+@media(max-width:560px){ #adminApp .chip-text, #adminApp .rf-text{ display:none; } #adminApp .tb-title h1{ font-size:17px; } }
+
+
+/* ===== LIGHT ADMIN THEME (admin panel only) ===== */
+:root{
+  --navy:#f4f6fb;
+  --ink:#ffffff;
+  --ink-2:#244db5;
+  --surface:#ffffff;
+  --line:rgba(20,35,65,.10);
+  --line-2:rgba(20,35,65,.16);
+  --amber:#2854c5;
+  --amber-dim:rgba(40,84,197,.10);
+  --teal:#15966b;
+  --teal-dim:rgba(21,150,107,.11);
+  --red:#dc4545;
+  --red-dim:rgba(220,69,69,.10);
+  --ice:#172033;
+  --mute:#657087;
+  --mute-2:#8490a5;
+}
+body{
+  background:#f4f6fb;
+  background-image:none;
+  color:#172033;
+}
+#loginScreen{
+  background:#f4f6fb;
+  background-image:radial-gradient(circle at 50% 15%,rgba(40,84,197,.08),transparent 55%);
+}
+.login-box{
+  background:#fff;
+  border:1px solid #e2e7f0;
+  box-shadow:0 18px 50px rgba(25,42,75,.12);
+}
+.login-box::before{background:linear-gradient(90deg,transparent,#2854c5,transparent)}
+.field input{background:#f8faff;border-color:#dfe5ef;color:#172033}
+.field input:focus{background:#fff;border-color:#2854c5}
+.briefing{
+  background:linear-gradient(110deg,#315fcf 0%,#1d3f9c 100%);
+  border:0;
+  box-shadow:0 8px 22px rgba(40,84,197,.14);
+}
+.briefing h2,.briefing p{color:#fff}
+.briefing-date,.briefing-date .pip{color:#e1ebff;background-color:currentColor}
+.briefing-date{background:transparent}
+.briefing::before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.briefing::after{background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}
+.briefing-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.briefing-btn:hover{border-color:#fff;color:#fff}
+.briefing-btn.primary{background:#fff;color:#244db5;border-color:#fff}
+.briefing-btn.primary:hover{color:#244db5}
+.sidebar{background:#fff;border-right:1px solid #e3e8f1;box-shadow:3px 0 16px rgba(22,39,72,.035)}
+.brand{border-bottom-color:#e8ecf3}
+.brand h2,#adminApp .brand-text h2{color:#172033}
+.nav-item{color:#59657b}
+.nav-item:hover{color:#244db5;background:#f1f5ff}
+.nav-item.active,#adminApp .nav-item.active{background:#2854c5;color:#fff;border-left-color:transparent;box-shadow:0 5px 13px rgba(40,84,197,.18)}
+.nav-item.active .nav-count,#adminApp .nav-item.active .nav-count{background:rgba(255,255,255,.2);color:#fff}
+.nav-count{background:#f0f2f7;color:#68748a}
+.sidebar-bottom{border-top-color:#e8ecf3}
+.main{background:#f4f6fb}
+.ticker{background:#fff;border-color:#e3e8f1;box-shadow:0 2px 8px rgba(22,39,72,.035)}
+.ticker-msg b{color:#172033}
+.topbar,#adminApp .topbar{background:#fff;border-color:#e3e8f1;box-shadow:0 2px 8px rgba(22,39,72,.035)}
+.refresh-btn,#adminApp .hamburger-admin{background:#f7f9fd;border-color:#e1e6ef;color:#526078}
+.refresh-btn:hover{color:#244db5;border-color:#c5d2ee}
+.stat-card,.table-card,.settings-card{background:#fff;border-color:#e3e8f1;box-shadow:0 2px 10px rgba(22,39,72,.035)}
+.stat-card::after{opacity:.45}
+th{background:#f7f9fc;color:#68748a}
+td{border-top-color:#e9edf4}
+tr.data-row:hover td{background:#f7f9fd}
+.btn-outline{border-color:#d9e0eb;color:#45516a}
+.btn-outline:hover{border-color:#2854c5;color:#2854c5;background:#f5f8ff}
+.search-bar input,.search-bar select{background:#fff;border-color:#dfe5ef;color:#172033}
+.search-bar input:focus,.search-bar select:focus{border-color:#2854c5}
+.settings-card h3{color:#2854c5}
+.toast{background:#fff;border-color:#dfe5ef;color:#172033;box-shadow:0 10px 30px rgba(22,39,72,.16)}
+.hamburger-admin{color:#45516a}
+@media(max-width:768px){.sidebar.open{box-shadow:20px 0 50px rgba(22,39,72,.16)}}
+
+/* ===== Blogs page ===== */
+.bl-form{ display:grid; grid-template-columns:1fr 1fr; gap:16px 18px; padding:20px 22px 22px; }
+.bl-full{ grid-column:1 / -1; }
+.bl-field label{ display:block; font-size:11px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--mute); margin-bottom:7px; font-family:'Space Grotesk'; }
+.bl-field input, .bl-field select, .bl-field textarea{ width:100%; padding:11px 14px; background:var(--navy); border:1px solid var(--line-2); border-radius:9px; color:var(--ice); font-size:13.5px; font-family:'Inter'; outline:none; transition:.2s; }
+.bl-field textarea{ resize:vertical; min-height:74px; }
+.bl-field input:focus, .bl-field select:focus, .bl-field textarea:focus{ border-color:var(--amber); }
+.bl-field input:disabled{ opacity:.6; cursor:not-allowed; }
+.bl-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.bl-hint{ grid-column:1 / -1; font-size:12px; color:var(--mute); line-height:1.6; margin:0; }
+.bl-hint code{ font-family:'Space Grotesk'; background:var(--amber-dim); color:var(--amber); padding:1px 6px; border-radius:5px; }
+.bl-thumb{ width:64px; height:36px; object-fit:cover; border-radius:6px; background:var(--line); display:block; }
+.bl-sub{ color:var(--mute); font-size:12px; margin-top:3px; max-width:430px; }
+.bl-url{ font-size:12px; color:var(--mute); word-break:break-all; }
+.bl-btns{ display:flex; gap:6px; }
+.bl-btn{ width:32px; height:32px; border-radius:8px; border:1px solid var(--line-2); background:transparent; color:var(--ice); cursor:pointer; font-size:12px; transition:.2s; }
+.bl-btn:hover{ border-color:var(--amber); color:var(--amber); }
+.bl-btn.danger{ border-color:rgba(255,92,92,0.35); color:var(--red); }
+.bl-btn.danger:hover{ background:var(--red); color:#fff; border-color:var(--red); }
+.tag-grey{ background:var(--line); color:var(--mute); }
+@media(max-width:700px){ .bl-form{ grid-template-columns:1fr; } }
+</style>
+<link rel="stylesheet" href="css/seo-admin.css">
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="loginScreen">
+    <div class="login-box">
+  <div class="login-logo">
+    <img src="logo.jpeg" alt="Moksh Travel Logo">
+  </div>
+    <div class="login-eyebrow">Restricted Access</div>
+    <h1>Dispatch Console</h1>
+    <p class="sub">Moksh Travel — Admin Sign In</p>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="admin@mokshtours.com" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">
+      <i class="fas fa-arrow-right-to-bracket"></i> &nbsp;Sign In
+    </button>
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="adminApp">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="logo.jpeg" alt="Moksh Travel Logo">
+        <div class="brand-text">
+          <h2>Moksh Travel</h2>
+          <small>ADMIN PANEL</small>
+        </div>
+      </div>
+    </div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <i class="fas fa-gauge-high"></i> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('bookings',this)">
+      <i class="fas fa-calendar-check"></i> Bookings <span class="nav-count" id="navCountBookings">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('routes',this)">
+      <i class="fas fa-route"></i> Route Inquiries <span class="nav-count" id="navCountRoutes">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('roundtrip',this)">
+      <i class="fas fa-rotate"></i> Round Trips <span class="nav-count" id="navCountRound">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('routepricing',this)">
+  <i class="fas fa-map-signs"></i> Routes &amp; Pricing <span class="nav-count" id="navCountRoutePricing">0</span>
+</div>
+<div class="nav-item" onclick="showPage('roundtrippricing',this)">
+  <i class="fas fa-tags"></i> Round Trip Pricing <span class="nav-count" id="navCountRoundTripPricing">0</span>
+</div>
+<div class="nav-item" onclick="showPage('tripdarshan',this)">
+  <i class="fas fa-map-location-dot"></i> Trip Darshan <span class="nav-count" id="navCountTripDarshan">0</span>
+</div>
+<div class="nav-item" onclick="showPage('tripdarshanbookings',this)">
+  <i class="fas fa-calendar-check"></i> Trip Darshan Bookings <span class="nav-count" id="navCountTripDarshanBookings">0</span>
+</div>
+<div class="nav-item" onclick="showPage('blogs',this)">
+  <i class="fas fa-newspaper"></i> Blogs <span class="nav-count" id="navCountBlogs">0</span>
+</div>
+<div class="nav-item" onclick="showPage('seopages',this)">
+  <i class="fas fa-magnifying-glass-chart"></i> SEO Pages
+</div>
+<div class="nav-item" onclick="showPage('settings',this)">
+      <i class="fas fa-gear"></i> Settings
+    </div>
+    <div class="sidebar-bottom">
+      <div class="admin-id" id="adminEmailLabel">—</div>
+      <div class="logout-btn" onclick="doLogout()">
+        <i class="fas fa-power-off"></i> Sign Out
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <div class="topbar">
+      <div class="tb-left">
+        <span class="hamburger-admin" onclick="toggleSidebar()" title="Toggle menu"><i class="fas fa-bars"></i></span>
+        <div class="tb-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <div class="crumbs"><i class="fas fa-house"></i> Admin <span>/</span> <b id="crumbCurrent">Dashboard</b></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="refresh-btn" id="refreshBtn" onclick="refreshAll(true)">
+          <i class="fas fa-rotate"></i> <span class="rf-text">Refresh</span>
+        </button>
+        <div class="admin-menu" id="adminMenu">
+          <button class="admin-chip" type="button" onclick="toggleAdminMenu(event)">
+            <span class="avatar" id="adminAvatar">A</span> <span class="chip-text">Admin</span> <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="admin-drop">
+            <div class="admin-drop-email" id="adminDropEmail">—</div>
+            <a onclick="goToPage('settings'); toggleAdminMenu(event)"><i class="fas fa-gear"></i> Settings</a>
+            <a class="danger" onclick="doLogout()"><i class="fas fa-power-off"></i> Sign Out</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker" id="tickerBar">
+      <div class="ticker-label"><span class="pip"></span> Live Feed</div>
+      <div class="ticker-msg" id="tickerMsg">Connecting to dispatch database…</div>
+      <div class="ticker-time" id="tickerTime"></div>
+    </div>
+
+    <div class="page active" id="page-dashboard">
+
+  <div class="briefing">
+    <div>
+      <div class="briefing-date"><span class="pip"></span><span id="briefingDate">—</span></div>
+      <h2 id="briefingGreeting">Welcome back</h2>
+      <p>Here's what's moving across bookings, routes and round trips right now.</p>
+    </div>
+    <div class="briefing-actions">
+      <button class="briefing-btn" onclick="refreshAll(true)"><i class="fas fa-rotate"></i> Refresh</button>
+      <button class="briefing-btn" onclick="goToPage('bookings')"><i class="fas fa-calendar-check"></i> View Bookings</button>
+      <button class="briefing-btn primary" onclick="goToPage('routepricing'); openRouteModal();"><i class="fas fa-plus"></i> Add Route</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card" style="--accent-glow:rgba(255,180,0,0.1);--accent:var(--amber)">
+      <div class="stat-top"><div class="stat-icon amber"><i class="fas fa-calendar-check"></i></div></div>
+      <div class="stat-num num" id="stat-total">—</div>
+      <div class="stat-label">Total Bookings</div>
+      <div class="stat-foot"><a onclick="goToPage('bookings')">View all →</a><span class="trend" id="stat-total-trend">—</span></div>
+    </div>
+    <div class="stat-card" style="--accent-glow:rgba(61,220,151,0.1);--accent:var(--teal)">
+      <div class="stat-top"><div class="stat-icon teal"><i class="fas fa-route"></i></div></div>
+      <div class="stat-num num" id="stat-routes">—</div>
+      <div class="stat-label">Route Inquiries</div>
+      <div class="stat-foot"><a onclick="goToPage('routes')">View all →</a><span class="trend" id="stat-routes-trend">—</span></div>
+    </div>
+    <div class="stat-card" style="--accent-glow:rgba(120,160,255,0.1);--accent:#7fa3ff">
+      <div class="stat-top"><div class="stat-icon blue"><i class="fas fa-rotate"></i></div></div>
+      <div class="stat-num num" id="stat-round">—</div>
+      <div class="stat-label">Round Trip Requests</div>
+      <div class="stat-foot"><a onclick="goToPage('roundtrip')">View all →</a><span class="trend" id="stat-round-trend">—</span></div>
+    </div>
+    <div class="stat-card" style="--accent-glow:rgba(255,92,92,0.1);--accent:var(--red)">
+      <div class="stat-top"><div class="stat-icon red"><i class="fas fa-list-check"></i></div></div>
+      <div class="stat-num num" id="stat-all">—</div>
+      <div class="stat-label">All Inquiries</div>
+      <div class="stat-foot"><a onclick="goToPage('routepricing')">Manage routes →</a><span class="trend" id="stat-all-trend">—</span></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card" style="--accent-glow:rgba(255,180,0,0.1);--accent:var(--amber)">
+      <div class="stat-top"><div class="stat-icon amber"><i class="fas fa-star"></i></div></div>
+      <div class="stat-num num">4.9★</div>
+      <div class="stat-label">Google Rating</div>
+      <div class="stat-foot"><a href="https://g.page/r/CTQaIJuvHQ3REBE/review" target="_blank">Google reviews →</a><span class="trend up">100+ reviews</span></div>
+    </div>
+    <div class="stat-card" style="--accent-glow:rgba(61,220,151,0.1);--accent:var(--teal)">
+      <div class="stat-top"><div class="stat-icon teal"><i class="fas fa-calendar-days"></i></div></div>
+      <div class="stat-num num" id="stat-month">—</div>
+      <div class="stat-label">Bookings This Month</div>
+      <div class="stat-foot"><a onclick="goToPage('bookings')">View all →</a><span class="trend" id="stat-month-trend">—</span></div>
+    </div>
+    <div class="stat-card" style="--accent-glow:rgba(120,160,255,0.1);--accent:#7fa3ff">
+      <div class="stat-top"><div class="stat-icon blue"><i class="fas fa-map-location-dot"></i></div></div>
+      <div class="stat-num" id="stat-toproute" style="font-family:'Space Grotesk';font-size:18px;font-weight:700;line-height:1.3;">—</div>
+      <div class="stat-label">Most Requested Route</div>
+      <div class="stat-foot"><a onclick="goToPage('routes')">View inquiries →</a><span class="trend" id="stat-toproute-count">—</span></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h3><i class="fas fa-clock"></i>Recent Bookings</h3>
+      <button class="btn-sm btn-outline" onclick="goToPage('bookings')">View All</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mobile</th><th>Pickup</th><th>Destination</th><th>Date</th><th>Type</th></tr></thead>
+        <tbody id="recentBookingsBody"><tr class="loading-row"><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    <!-- BOOKINGS -->
+    <div class="page" id="page-bookings">
+      <div class="search-bar">
+        <input type="text" id="bookSearch" placeholder="Search by name, mobile, pickup…" oninput="renderBookings()">
+        <select id="bookFilter" onchange="renderBookings()">
+          <option value="">All Trip Types</option>
+          <option>One Way</option>
+          <option>Round Trip</option>
+          <option>Rental</option>
+        </select>
+        <button class="btn-sm btn-danger-outline" onclick="clearAll('bookings')"><i class="fas fa-trash"></i> Clear All</button>
+        <button class="btn-sm btn-amber" onclick="exportCSV('bookings')"><i class="fas fa-download"></i> Export</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-calendar-check"></i>Form Bookings</h3>
+          <span class="settings-val" id="bookCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+           <thead><tr><th>Mobile</th><th>Pickup</th><th>Destination</th><th>Date &amp; Time</th><th>Trip</th><th>Received</th><th>Action</th></tr></thead>
+            <tbody id="bookingsBody"><tr class="loading-row"><td colspan="7">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROUTES -->
+    <div class="page" id="page-routes">
+      <div class="search-bar">
+        <input type="text" id="routeSearch" placeholder="Search route or mobile…" oninput="renderRoutes()">
+        <button class="btn-sm btn-danger-outline" onclick="clearAll('routes')"><i class="fas fa-trash"></i> Clear All</button>
+        <button class="btn-sm btn-amber" onclick="exportCSV('routes')"><i class="fas fa-download"></i> Export</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-route"></i>Route Inquiries</h3>
+          <span class="settings-val" id="routeCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Route</th><th>Mobile</th><th>Sedan Price</th><th>SUV Price</th><th>Received</th><th>Action</th></tr></thead>
+            <tbody id="routesBody"><tr class="loading-row"><td colspan="6">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROUND TRIPS -->
+    <div class="page" id="page-roundtrip">
+      <div class="search-bar">
+        <input type="text" id="roundSearch" placeholder="Search vehicle or mobile…" oninput="renderRound()">
+        <button class="btn-sm btn-danger-outline" onclick="clearAll('roundtrip')"><i class="fas fa-trash"></i> Clear All</button>
+        <button class="btn-sm btn-amber" onclick="exportCSV('roundtrip')"><i class="fas fa-download"></i> Export</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-rotate"></i>Round Trip Requests</h3>
+          <span class="settings-val" id="roundCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Vehicle</th><th>Rate/KM</th><th>Mobile</th><th>Received</th><th>Action</th></tr></thead>
+            <tbody id="roundBody"><tr class="loading-row"><td colspan="5">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROUTES & PRICING -->
+    <div class="page" id="page-routepricing">
+      <div class="search-bar">
+        <input type="text" id="rpSearch" placeholder="Search route name…" oninput="renderRoutePricing()">
+        <button class="btn-sm btn-amber" onclick="openRouteModal()"><i class="fas fa-plus"></i> Add Route</button>
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+  <h3><i class="fas fa-map-signs"></i>Routes &amp; Pricing</h3>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="btn-sm btn-outline" id="revertBtnRoutes" style="display:none;" onclick="revertBulkAdjust('routes')"><i class="fas fa-rotate-left"></i> Revert Last Change</button>
+    <button class="btn-sm btn-outline" onclick="openBulkAdjustModal('routes')"><i class="fas fa-percent"></i> Bulk Adjust</button>
+    <span class="settings-val" id="rpCount"></span>
+  </div>
+</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Route</th><th>Sedan Price</th><th>SUV Price</th><th>Image</th><th>Action</th></tr></thead>
+            <tbody id="rpBody"><tr class="loading-row"><td colspan="5">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROUND TRIP PRICING -->
+<div class="page" id="page-roundtrippricing">
+  <div class="search-bar">
+    <input type="text" id="rtpSearch" placeholder="Search vehicle name…" oninput="renderRoundTripPricing()">
+    <button class="btn-sm btn-amber" onclick="openRtRateModal()"><i class="fas fa-plus"></i> Add Vehicle</button>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+  <h3><i class="fas fa-tags"></i>Round Trip Pricing</h3>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="btn-sm btn-outline" id="revertBtnRoundtrip" style="display:none;" onclick="revertBulkAdjust('roundtrip')"><i class="fas fa-rotate-left"></i> Revert Last Change</button>
+    <button class="btn-sm btn-outline" onclick="openBulkAdjustModal('roundtrip')"><i class="fas fa-percent"></i> Bulk Adjust</button>
+    <span class="settings-val" id="rtpCount"></span>
+  </div>
+</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Vehicle</th><th>Rate/KM</th><th>Persons</th><th>Bags</th><th>Badge</th><th>Theme</th><th>Action</th></tr></thead>
+        <tbody id="rtpBody"><tr class="loading-row"><td colspan="7">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    <!-- TRIP DARSHAN PACKAGES -->
+<div class="page" id="page-tripdarshan">
+  <div class="search-bar">
+    <input type="text" id="tdSearch" placeholder="Search package title…" oninput="renderTripDarshan()">
+    <button class="btn-sm btn-amber" onclick="openTripDarshanModal()"><i class="fas fa-plus"></i> Add Package</button>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <h3><i class="fas fa-map-location-dot"></i>Trip Darshan Packages</h3>
+      <span class="settings-val" id="tdCount"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Route</th><th>Price</th><th>Duration</th><th>Distance</th><th>Action</th></tr></thead>
+        <tbody id="tdBody"><tr class="loading-row"><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    <!-- TRIP DARSHAN BOOKINGS (customer enquiries from tripdarshan.html) -->
+<div class="page" id="page-tripdarshanbookings">
+  <div class="search-bar">
+    <input type="text" id="tdbSearch" placeholder="Search package or mobile…" oninput="renderTripDarshanBookings()">
+    <button class="btn-sm btn-danger-outline" onclick="clearAll('tripdarshanbookings')"><i class="fas fa-trash"></i> Clear All</button>
+    <button class="btn-sm btn-amber" onclick="exportCSV('tripdarshanbookings')"><i class="fas fa-download"></i> Export</button>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <h3><i class="fas fa-calendar-check"></i>Trip Darshan Bookings</h3>
+      <span class="settings-val" id="tdbCount"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Package</th><th>Route</th><th>Price</th><th>Mobile</th><th>Pickup Date &amp; Time</th><th>Received</th><th>Action</th></tr></thead>
+        <tbody id="tdbBody"><tr class="loading-row"><td colspan="7">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    <!-- BLOGS (cards shown on the public /blog page) -->
+    <div class="page" id="page-blogs">
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-circle-plus"></i><span id="blFormTitle">Add Blog Card</span></h3>
+        </div>
+        <div class="bl-form">
+          <div class="bl-field bl-full"><label for="blHeadline">Headline *</label><input type="text" id="blHeadline" maxlength="160" placeholder="Blog title / heading"></div>
+          <div class="bl-field bl-full"><label for="blParagraph">Paragraph *</label><textarea id="blParagraph" rows="3" maxlength="400" placeholder="Short description shown on the card"></textarea></div>
+          <div class="bl-field"><label for="blCategory">Category</label><input type="text" id="blCategory" maxlength="40" list="blCatList" placeholder="e.g. Airport Travel"><datalist id="blCatList"></datalist></div>
+          <div class="bl-field"><label for="blSort">Sort order</label><input type="number" id="blSort" step="1" placeholder="Empty = show first"></div>
+          <div class="bl-field bl-full"><label for="blUrl">Page URL *</label><input type="text" id="blUrl" maxlength="300" placeholder="/blog/my-blog-page"></div>
+          <div class="bl-field"><label for="blImageSel">Image</label><select id="blImageSel"></select></div>
+          <div class="bl-field"><label for="blImageTxt">Image file or URL</label><input type="text" id="blImageTxt" maxlength="300" placeholder="blog-my-post.webp or https://..."></div>
+          <div class="bl-actions bl-full">
+            <button type="button" class="btn-sm btn-amber" id="blSaveBtn" onclick="saveBlogCard()"><i class="fas fa-floppy-disk"></i> <span id="blSaveLabel">Save Blog Card</span></button>
+            <button type="button" class="btn-sm btn-outline" id="blCancelBtn" onclick="cancelBlogEdit()" hidden><i class="fas fa-xmark"></i> Cancel edit</button>
+            <button type="button" class="btn-sm btn-outline" id="blLoadBtn" onclick="loadCurrentBlogs()"><i class="fas fa-download"></i> <span id="blLoadLabel">Load Current Blogs</span></button>
+          </div>
+          <p class="bl-hint">Cards appear on <b>/blog</b>. The article page (Page URL) must already exist on the site. Image files must already be uploaded to <code>blog/images</code>, or use a full https:// image URL. Lower sort numbers appear first. Use <b>Load Current Blogs</b> once to copy the cards already on /blog into this list so you can edit, reorder or hide them.</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="blSearch" placeholder="Search headline, category or URL…" oninput="renderBlogCards()">
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-newspaper"></i>Blog Cards <span class="settings-val" id="blCount"></span></h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Image</th><th>Headline</th><th>Category</th><th>URL</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="blBody"><tr class="loading-row"><td colspan="7">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO PAGES (rendered by js/seo-admin.js) -->
+    <div class="page" id="page-seopages"></div>
+
+    <!-- SETTINGS -->
+     
+    <div class="page" id="page-settings">
+      <div class="settings-card">
+        <h3><i class="fas fa-circle-info"></i>Account</h3>
+        <div class="settings-row">
+          <div><label>Signed in as</label></div>
+          <div class="settings-val" id="settingsEmail">—</div>
+        </div>
+        <div class="settings-row">
+          <div><label>Authentication</label><span>Managed by Firebase Authentication</span></div>
+          <div class="settings-val">Email / Password</div>
+        </div>
+      </div>
+      <div class="settings-card">
+        <h3><i class="fas fa-building"></i>Business Info</h3>
+        <div class="settings-row"><div><label>Phone Number</label></div><div class="settings-val">+91 97277 29334</div></div>
+        <div class="settings-row"><div><label>Email</label></div><div class="settings-val">mokshtravell@gmail.com</div></div>
+        <div class="settings-row"><div><label>Database</label></div><div class="settings-val">Firebase Firestore</div></div>
+      </div>
+      <div class="settings-card">
+        <h3><i class="fas fa-database"></i>Data Management</h3>
+        <div class="settings-row">
+          <div><label>Clear All Records</label><span>Permanently delete every booking, route inquiry, and round trip request</span></div>
+          <button class="btn-sm btn-danger-outline" onclick="clearAll('all')"><i class="fas fa-trash-can"></i> Clear All Data</button>
+        </div>
+        <div class="settings-row">
+          <div><label>Export All Data</label><span>Download every record as a single CSV file</span></div>
+          <button class="btn-sm btn-amber" onclick="exportCSV('all')"><i class="fas fa-file-csv"></i> Export All</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ROUTE ADD/EDIT MODAL -->
+<div id="routeModal" style="position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;background:rgba(4,10,24,0.75);backdrop-filter:blur(10px);padding:20px;">
+  <div style="background:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:32px;max-width:420px;width:100%;position:relative;">
+    <h3 style="font-family:'Space Grotesk';font-size:18px;margin-bottom:20px;color:var(--amber);" id="routeModalTitle">Add Route</h3>
+    <div class="field">
+      <label>Route Name</label>
+      <input type="text" id="rmName" placeholder="Ahmedabad → Vadodara">
+    </div>
+    <div class="field">
+      <label>Sedan Price (₹)</label>
+      <input type="number" id="rmSedan" placeholder="1799">
+    </div>
+    <div class="field">
+      <label>SUV Price (₹)</label>
+      <input type="number" id="rmSuv" placeholder="2699">
+    </div>
+    <div class="field">
+      <label>Image Filename</label>
+      <input type="text" id="rmImage" placeholder="AV.png">
+    </div>
+    <button class="login-btn" onclick="saveRoutePricing()" style="margin-bottom:12px;">
+      <i class="fas fa-check"></i> &nbsp;Save Route
+    </button>
+    <button style="width:100%;background:none;border:none;color:var(--mute);font-size:13px;cursor:pointer;padding:6px;" onclick="closeRouteModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ROUND TRIP RATE ADD/EDIT MODAL -->
+<div id="rtRateModal" style="position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;background:rgba(4,10,24,0.75);backdrop-filter:blur(10px);padding:20px;">
+  <div style="background:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:32px;max-width:440px;width:100%;position:relative;max-height:90vh;overflow-y:auto;">
+    <h3 style="font-family:'Space Grotesk';font-size:18px;margin-bottom:20px;color:var(--amber);" id="rtRateModalTitle">Add Vehicle</h3>
+    <div class="field">
+      <label>Vehicle Name</label>
+      <input type="text" id="rtrName" placeholder="Swift Dzire">
+    </div>
+    <div class="field">
+      <label>Rate per KM (₹)</label>
+      <input type="number" id="rtrRate" placeholder="11">
+    </div>
+    <div class="field">
+      <label>Persons Capacity</label>
+      <input type="number" id="rtrPersons" placeholder="4">
+    </div>
+    <div class="field">
+      <label>Bags Capacity</label>
+      <input type="number" id="rtrBags" placeholder="3">
+    </div>
+    <div class="field">
+      <label>Image Filename</label>
+      <input type="text" id="rtrImage" placeholder="Swift Dzire.webp">
+    </div>
+    <div class="field">
+      <label>Badge Text (optional)</label>
+      <input type="text" id="rtrBadge" placeholder="Most Popular">
+    </div>
+    <div class="field">
+      <label>Accent Color</label>
+      <select id="rtrTheme" style="width:100%;padding:13px 15px;background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:9px;color:var(--ice);font-size:14.5px;outline:none;">
+        <option value="ertiga">Gold (default)</option>
+        <option value="sedan">Blue</option>
+        <option value="crysta">Teal</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Features (comma-separated)</label>
+      <input type="text" id="rtrFeatures" placeholder="AC Comfort, 24×7 Available">
+    </div>
+    <button class="login-btn" onclick="saveRtRate()" style="margin-bottom:12px;">
+      <i class="fas fa-check"></i> &nbsp;Save Vehicle
+    </button>
+    <button style="width:100%;background:none;border:none;color:var(--mute);font-size:13px;cursor:pointer;padding:6px;" onclick="closeRtRateModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- TRIP DARSHAN ADD/EDIT MODAL -->
+<div id="tripDarshanModal" style="position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;background:rgba(4,10,24,0.75);backdrop-filter:blur(10px);padding:20px;">
+  <div style="background:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:32px;max-width:560px;width:100%;position:relative;max-height:90vh;overflow-y:auto;">
+    <h3 style="font-family:'Space Grotesk';font-size:18px;margin-bottom:20px;color:var(--amber);" id="tripDarshanModalTitle">Add Package</h3>
+    <div class="field">
+      <label>Package Title</label>
+      <input type="text" id="tdTitle" placeholder="Dwarka-Somnath-Diu">
+    </div>
+    <div class="field">
+      <label>Route (subtitle)</label>
+      <input type="text" id="tdRoute" placeholder="Ahmedabad-Dwarka-Somnath-Diu-Ahmedabad">
+    </div>
+    <div class="field">
+      <label>Cover Image URL</label>
+      <input type="text" id="tdImage" placeholder="https://... or a filename in the repo">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="field">
+        <label>Price (₹)</label>
+        <input type="number" id="tdPrice" placeholder="20500">
+      </div>
+      <div class="field">
+        <label>Duration Badge</label>
+        <input type="text" id="tdBadge" placeholder="4N / 5D">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="field">
+        <label>Duration (full text)</label>
+        <input type="text" id="tdDuration" placeholder="4 Nights / 5 Days">
+      </div>
+      <div class="field">
+        <label>Total Distance</label>
+        <input type="text" id="tdDistance" placeholder="1,500 KM">
+      </div>
+    </div>
+    <div class="field">
+      <label>What's Included (comma-separated)</label>
+      <input type="text" id="tdInclusions" placeholder="Driver Allowance, Toll Charges, Parking Charges">
+    </div>
+    <div class="field">
+      <label>Best For (comma-separated, optional)</label>
+      <input type="text" id="tdBestFor" placeholder="Family Tours, Senior Citizens, Religious Tours">
+    </div>
+    <div class="field">
+      <label>Day-by-Day Itinerary</label>
+      <textarea id="tdItinerary" rows="10" style="width:100%;padding:13px 15px;background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:9px;color:var(--ice);font-size:13.5px;font-family:inherit;outline:none;resize:vertical;line-height:1.6;" placeholder="Day 1 — Ahmedabad → Dwarka
+Travel from Ahmedabad to Dwarka.
+Night Stay: Dwarka
+
+Day 2 — Dwarka Local Sightseeing
+Visit:
+Dwarkadhish Temple
+Beyt Dwarka
+Nageshwar Jyotirlinga
+Night Stay: Dwarka
+
+Day 3 — Dwarka → Ahmedabad
+Comfortable drop at Ahmedabad."></textarea>
+      <span style="display:block;font-size:11.5px;color:var(--mute);margin-top:6px;line-height:1.6;">Separate each day with a blank line. The first line of each block is the day heading; every line after it becomes a point. A line starting with "Night Stay:" is highlighted automatically.</span>
+    </div>
+    <button class="login-btn" onclick="saveTripDarshan()" style="margin-bottom:12px;">
+      <i class="fas fa-check"></i> &nbsp;Save Package
+    </button>
+    <button style="width:100%;background:none;border:none;color:var(--mute);font-size:13px;cursor:pointer;padding:6px;" onclick="closeTripDarshanModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- BULK RATE ADJUST MODAL -->
+<div id="bulkAdjustModal" style="position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;background:rgba(4,10,24,0.75);backdrop-filter:blur(10px);padding:20px;">
+  <div style="background:var(--ink);border:1px solid var(--line-2);border-radius:16px;padding:32px;max-width:440px;width:100%;position:relative;">
+    <h3 style="font-family:'Space Grotesk';font-size:18px;margin-bottom:6px;color:var(--amber);" id="bulkAdjustTitle">Bulk Adjust Rates</h3>
+    <p style="font-size:12.5px;color:var(--mute);margin-bottom:22px;" id="bulkAdjustSub">This will update all records currently in the table.</p>
+
+    <div class="field">
+      <label>Direction</label>
+      <select id="baDirection" style="width:100%;padding:13px 15px;background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:9px;color:var(--ice);font-size:14.5px;outline:none;">
+        <option value="increase">Increase</option>
+        <option value="decrease">Decrease</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Method</label>
+      <select id="baMethod" onchange="updateBaValueLabel()" style="width:100%;padding:13px 15px;background:rgba(255,255,255,0.04);border:1px solid var(--line);border-radius:9px;color:var(--ice);font-size:14.5px;outline:none;">
+        <option value="percent">Percentage (%)</option>
+        <option value="fixed">Fixed Amount (₹)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label id="baValueLabel">Value (%)</label>
+      <input type="number" id="baValue" placeholder="e.g. 10" min="0" step="any">
+    </div>
+
+    <div class="field" id="baFieldsWrap">
+      <label>Apply To</label>
+      <div style="display:flex;gap:16px;margin-top:6px;">
+        <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ice);">
+          <input type="checkbox" id="baApplySedan" checked style="width:auto;"> Sedan
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ice);">
+          <input type="checkbox" id="baApplySuv" checked style="width:auto;"> SUV
+        </label>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,180,0,0.08);border:1px solid rgba(255,180,0,0.25);border-radius:9px;padding:12px 14px;font-size:12.5px;color:var(--mute);margin-bottom:18px;">
+      <i class="fas fa-triangle-exclamation" style="color:var(--amber);margin-right:6px;"></i>
+      Prices are rounded to the nearest whole rupee. This directly updates Firestore and cannot be undone automatically.
+    </div>
+
+    <button class="login-btn" onclick="applyBulkAdjust()" style="margin-bottom:12px;">
+      <i class="fas fa-check"></i> &nbsp;Apply to All
+    </button>
+    <button style="width:100%;background:none;border:none;color:var(--mute);font-size:13px;cursor:pointer;padding:6px;" onclick="closeBulkAdjustModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {
+  auth, loginAdmin, logoutAdmin, watchAuthState,
+  fetchCollection, deleteDocument, saveDocument, updateDocument,
+  fetchDocument, setDocument
+} from './js/firebase-config.js';
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let bookingsCache = [];
+let routesCache   = [];
+let roundCache    = [];
+let routePricingCache = [];
+let roundTripRatesCache = [];
+let tripDarshanCache = [];
+let tripDarshanBookingsCache = [];
+let isFetching    = false;
+
+// ─────────────────────────────────────────
+// AUTH
+// ─────────────────────────────────────────
+window.doLogin = async function(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const btn   = document.getElementById('loginBtn');
+  const err   = document.getElementById('loginError');
+  err.style.display = 'none';
+
+  if(!email || !pass){
+    err.textContent = 'Please enter both email and password.';
+    err.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> &nbsp;Signing in…';
+
+  try{
+    await loginAdmin(email, pass);
+    // onAuthStateChanged will handle showing the app
+  }catch(e){
+    let msg = 'Login failed. Check your email and password.';
+    if(e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found'){
+      msg = 'Invalid email or password.';
+    } else if(e.code === 'auth/too-many-requests'){
+      msg = 'Too many attempts. Please wait and try again.';
+    } else if(e.code === 'auth/invalid-email'){
+      msg = 'Please enter a valid email address.';
+    }
+    err.textContent = msg;
+    err.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-arrow-right-to-bracket"></i> &nbsp;Sign In';
+  }
+};
+
+window.doLogout = async function(){
+  await logoutAdmin();
+};
+
+watchAuthState(user => {
+  if(user){
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'block';
+    document.getElementById('adminEmailLabel').textContent = user.email;
+    document.getElementById('settingsEmail').textContent = user.email;
+    const _de = document.getElementById('adminDropEmail'); if(_de) _de.textContent = user.email;
+    const _av = document.getElementById('adminAvatar'); if(_av) _av.textContent = (user.email||'A').charAt(0).toUpperCase();
+    refreshAll(false);
+    updateRevertButtons();
+  } else {
+    document.getElementById('adminApp').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPass').value = '';
+  }
+});
+
+document.getElementById('loginPass').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') window.doLogin();
+});
+
+// Sidebar nav order: 1=brand, 2=dashboard, 3=bookings, 4=routes, 5=roundtrip, 6=routepricing, 7=settings
+window.goToPage = function(name){
+  const idx = { dashboard:2, bookings:3, routes:4, roundtrip:5, routepricing:6, roundtrippricing:7, tripdarshan:8, tripdarshanbookings:9, blogs:10, seopages:11, settings:12 };
+  const el = document.querySelector(`.nav-item:nth-child(${idx[name]})`);
+  if(el) el.click();
+};
+
+function updateInsights(){
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const emailPrefix = (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email.split('@')[0] : 'Admin';
+  document.getElementById('briefingGreeting').textContent = `${greet}, ${emailPrefix}`;
+  document.getElementById('briefingDate').textContent = now.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  const toDate = ts => { try { return ts.toDate ? ts.toDate() : new Date(ts); } catch(e){ return null; } };
+  const weekAgo = new Date(now.getTime() - 7*24*60*60*1000);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const countSince = (arr, since) => arr.filter(x => { const d = toDate(x.received); return d && d >= since; }).length;
+
+  const bookingsWeek = countSince(bookingsCache, weekAgo);
+  const routesWeek   = countSince(routesCache, weekAgo);
+  const roundWeek    = countSince(roundCache, weekAgo);
+  const monthCount   = countSince(bookingsCache, monthStart);
+
+  const setTrend = (id, n) => {
+    const el = document.getElementById(id);
+    el.textContent = n ? `+${n} this week` : 'No change this week';
+    el.classList.toggle('up', n > 0);
+  };
+  setTrend('stat-total-trend', bookingsWeek);
+  setTrend('stat-routes-trend', routesWeek);
+  setTrend('stat-round-trend', roundWeek);
+  document.getElementById('stat-all-trend').textContent = routePricingCache.length + ' active routes';
+
+  document.getElementById('stat-month').textContent = monthCount;
+  document.getElementById('stat-month-trend').textContent = now.toLocaleDateString('en-IN',{month:'long'});
+
+  const tally = {};
+  routesCache.forEach(r => { if(r.route) tally[r.route] = (tally[r.route]||0) + 1; });
+  const sorted = Object.entries(tally).sort((a,b)=>b[1]-a[1]);
+  if(sorted.length){
+    document.getElementById('stat-toproute').textContent = sorted[0][0];
+    document.getElementById('stat-toproute-count').textContent = `${sorted[0][1]} inquiries`;
+  } else {
+    document.getElementById('stat-toproute').textContent = 'No data yet';
+    document.getElementById('stat-toproute-count').textContent = '—';
+  }
+}
+
+// ─────────────────────────────────────────
+// DATA FETCH
+// ─────────────────────────────────────────
+window.refreshAll = async function(showSpinner){
+  if(isFetching) return;
+  isFetching = true;
+  const btn = document.getElementById('refreshBtn');
+  if(showSpinner) btn.classList.add('spinning');
+
+  try{
+    const [bookings, routes, round, routePricing, roundTripRates, tripDarshan, tripDarshanBookings] = await Promise.all([
+  fetchCollection('bookings'),
+  fetchCollection('routeInquiries'),
+  fetchCollection('roundTripRequests'),
+  fetchCollection('routes', 'order', 'asc'),
+  fetchCollection('roundTripRates', 'order', 'asc'),
+  fetchCollection('tripDarshan', 'order', 'asc'),
+  fetchCollection('tripDarshanBookings')
+]);
+bookingsCache = bookings;
+routesCache   = routes;
+roundCache    = round;
+routePricingCache = routePricing;
+roundTripRatesCache = roundTripRates;
+tripDarshanCache = tripDarshan;
+tripDarshanBookingsCache = tripDarshanBookings;
+
+updateStats();
+updateTicker();
+updateInsights(); 
+renderRecent();
+renderBookings();
+renderRoutes();
+renderRound();
+renderRoutePricing();
+renderRoundTripPricing();
+renderTripDarshan();
+renderTripDarshanBookings();
+loadBlogCards();
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not load data: ' + (e.message||'check Firestore rules'));
+  } finally {
+    isFetching = false;
+    btn.classList.remove('spinning');
+  }
+};
+
+// ─────────────────────────────────────────
+// BLOGS — cards shown on the public /blog page
+// Stored in one document: siteContent/blogCards  { cards:[...] }
+// ─────────────────────────────────────────
+const BLOG_IMAGES = ["ahmedabad-airport-cab-booking-guide.webp", "ahmedabad-airport-drop-cab.webp", "ahmedabad-airport-pickup-cab.webp", "ahmedabad-airport-taxi-booking-pickup-guide.webp", "ahmedabad-airport-taxi-pickup-fare-booking-guide.webp", "ahmedabad-cab-fare-price-guide.webp", "ahmedabad-local-sightseeing-by-cab-one-day.webp", "ahmedabad-modhera-sun-temple-rani-ki-vav-day-trip.webp", "ahmedabad-outstation-taxi-toll-charges-guide.webp", "ahmedabad-taxi-fare-per-km-real-cost-guide.webp", "ahmedabad-to-anand-nadiad-cab.webp", "ahmedabad-to-bhavnagar-cab.webp", "ahmedabad-to-diu-road-trip-3-day-itinerary.webp", "ahmedabad-to-dwarka-cab.webp", "ahmedabad-to-gandhinagar-cab.webp", "ahmedabad-to-modhera-patan-cab.webp", "ahmedabad-to-mount-abu-taxi-family-trip.webp", "ahmedabad-to-palitana-taxi-pilgrimage-guide.webp", "ahmedabad-to-polo-forest-road-trip-guide.webp", "ahmedabad-to-rajkot-cab-guide.webp", "ahmedabad-to-somnath-cab.webp", "ahmedabad-to-statue-of-unity-cab-trip-guide.webp", "ahmedabad-to-statue-of-unity-cab.webp", "ahmedabad-to-surat-cab-guide.webp", "ahmedabad-to-vadodara-cab-guide.webp", "choose-right-cab-gujarat-family-road-trip.webp", "corporate-cab-booking-ahmedabad.webp", "diwali-trip-from-ahmedabad-family-cab-guide.webp", "driver-allowance-taxi-fare-night-halts-explained.webp", "dwarka-somnath-taxi-ahmedabad-4-day-plan.webp", "early-morning-late-night-cab-ahmedabad.webp", "family-cab-travel-ahmedabad.webp", "gujarat-winter-road-trip-kutch-gir-somnath-dwarka.webp", "holi-dhuleti-2027-gujarat-road-trip-cab-guide.webp", "how-to-book-cab-online-ahmedabad.webp", "luxury-cab-vs-standard-sedan-ahmedabad.webp", "navratri-2027-gujarat-garba-cab-booking-guide.webp", "nri-arrival-ahmedabad-airport-anand-vadodara-surat-cab.webp", "one-way-vs-round-trip-cab-ahmedabad.webp", "one-way-vs-round-trip-taxi-ahmedabad-comparison.webp", "outstation-cab-checklist-gujarat.webp", "rajasthan-winter-road-trip-from-gujarat-route-guide.webp", "rann-utsav-2026-27-from-ahmedabad-cab-trip-guide.webp", "somnath-maha-shivratri-2027-ahmedabad-cab-guide.webp", "uttarayan-2027-ahmedabad-kite-festival-cab-guide.webp"];
+const BLOG_DEFAULT_CATS = ['Airport Travel','Gujarat Tours','Taxi Fares & Booking','Festival Travel','Gujarat Routes','Booking Advice','Travel Tips','Business Travel'];
+let blogCards = [];
+let blogEditIndex = -1;
+const escQ = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const blogVal = id => (document.getElementById(id).value || '').trim();
+function blogKey(u){ try { return new URL(u, location.origin).pathname.replace(/\/+$/,'').replace(/\.html$/i,'').toLowerCase(); } catch(e){ return String(u||'').toLowerCase(); } }
+function blogSafeUrl(u){ return /^\/(?!\/)[^\s"'<>]*$/.test(u) || /^https:\/\/[^\s"'<>]+$/i.test(u); }
+function blogImgValid(v){ return /^(https:\/\/[^\s"'<>]+|\/[^\s"'<>]*|[A-Za-z0-9._\-]+\.(webp|jpe?g|png|avif|gif|svg))$/i.test(v); }
+function blogImgSrc(v){ v = String(v||'').trim(); if(!v) return ''; if(/^https:\/\//i.test(v) || v.charAt(0)==='/') return v; return '/blog/images/' + encodeURI(v); }
+
+function initBlogForm(){
+  const sel = document.getElementById('blImageSel');
+  sel.innerHTML = '<option value="">— none / type below —</option>' + BLOG_IMAGES.map(f => '<option value="'+escQ(f)+'">'+escQ(f)+'</option>').join('');
+  refreshBlogCategories();
+}
+function refreshBlogCategories(){
+  const seen = new Map();
+  BLOG_DEFAULT_CATS.concat(blogCards.map(c => c.category).filter(Boolean)).forEach(c => { const k = String(c).toLowerCase(); if(!seen.has(k)) seen.set(k, c); });
+  document.getElementById('blCatList').innerHTML = Array.from(seen.values()).map(c => '<option value="'+escQ(c)+'"></option>').join('');
+}
+
+function renderBlogCards(){
+  const q = (document.getElementById('blSearch').value || '').toLowerCase().trim();
+  const body = document.getElementById('blBody');
+  const hiddenCount = blogCards.filter(c => c.hidden).length;
+  document.getElementById('navCountBlogs').textContent = blogCards.length - hiddenCount;
+  document.getElementById('blCount').textContent = blogCards.length ? '(' + blogCards.length + ' saved' + (hiddenCount ? ', ' + hiddenCount + ' hidden' : '') + ')' : '';
+  if(!blogCards.length){
+    body.innerHTML = '<tr class="empty-row"><td colspan="7"><div class="empty-icon"><i class="fas fa-newspaper"></i></div>No cards saved yet. Click <b>Load Current Blogs</b> to copy the cards from /blog, or add a new one above.</td></tr>';
+    return;
+  }
+  const rows = blogCards.map((c,i) => ({c,i}))
+    .filter(({c}) => !q || [c.headline, c.url, c.category].join(' ').toLowerCase().includes(q))
+    .sort((a,b) => (parseFloat(a.c.sort)||0) - (parseFloat(b.c.sort)||0));
+  if(!rows.length){ body.innerHTML = '<tr class="empty-row"><td colspan="7">No cards match your search.</td></tr>'; return; }
+  body.innerHTML = rows.map(({c,i}) => {
+    const src = blogImgSrc(c.image);
+    const thumb = src ? '<img class="bl-thumb" loading="lazy" alt="" src="'+escQ(src)+'">' : '<div class="bl-thumb"></div>';
+    const status = c.hidden ? '<span class="tag tag-grey">Hidden</span>' : '<span class="tag tag-teal">Live</span>';
+    const isStatic = c.source === 'static';
+    const showBtn = c.hidden ? '<button type="button" class="bl-btn" data-act="show" data-i="'+i+'" title="Show again"><i class="fas fa-eye"></i></button>' : '';
+    const delBtn = c.hidden ? '' : '<button type="button" class="bl-btn danger" data-act="del" data-i="'+i+'" title="'+(isStatic ? 'Hide from /blog' : 'Delete')+'"><i class="fas '+(isStatic ? 'fa-eye-slash' : 'fa-trash')+'"></i></button>';
+    return '<tr class="data-row">'
+      + '<td>'+escQ(c.sort)+'</td><td>'+thumb+'</td>'
+      + '<td><b>'+escQ(c.headline)+'</b><div class="bl-sub">'+escQ(String(c.paragraph||'').slice(0,110))+(String(c.paragraph||'').length>110?'…':'')+'</div></td>'
+      + '<td>'+escQ(c.category)+'</td><td><span class="bl-url">'+escQ(c.url)+'</span></td><td>'+status+'</td>'
+      + '<td><div class="bl-btns"><button type="button" class="bl-btn" data-act="edit" data-i="'+i+'" title="Edit"><i class="fas fa-pen"></i></button>'+showBtn+delBtn+'</div></td></tr>';
+  }).join('');
+}
+window.renderBlogCards = renderBlogCards;
+
+async function persistBlogCards(next){
+  if(JSON.stringify(next).length > 900000){ showToast('⚠ Too much blog data to save in one document'); return false; }
+  try{
+    await setDocument('siteContent', 'blogCards', { cards: next });
+    blogCards = next;
+    try { sessionStorage.removeItem('mt_blog_cards'); } catch(e){}
+    refreshBlogCategories();
+    renderBlogCards();
+    return true;
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not save: ' + (e.message || 'check Firestore rules for siteContent'));
+    return false;
+  }
+}
+
+async function loadBlogCards(){
+  try{
+    const d = await fetchDocument('siteContent', 'blogCards');
+    blogCards = (d && Array.isArray(d.cards)) ? d.cards : [];
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not load blogs: ' + (e.message || 'check Firestore rules for siteContent'));
+  }
+  refreshBlogCategories();
+  renderBlogCards();
+  try{
+    const r = await fetch('/blog/', { cache:'no-store' });
+    if(r.ok){
+      const n = new DOMParser().parseFromString(await r.text(), 'text/html').querySelectorAll('.blog-grid .blog-card').length;
+      if(n) document.getElementById('blLoadLabel').textContent = 'Load Current ' + n + ' Blogs';
+    }
+  }catch(e){}
+}
+window.loadBlogCards = loadBlogCards;
+
+function resetBlogForm(){
+  ['blHeadline','blParagraph','blCategory','blSort','blUrl','blImageTxt'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('blImageSel').value = '';
+  document.getElementById('blUrl').disabled = false;
+  blogEditIndex = -1;
+  document.getElementById('blFormTitle').textContent = 'Add Blog Card';
+  document.getElementById('blSaveLabel').textContent = 'Save Blog Card';
+  document.getElementById('blCancelBtn').hidden = true;
+}
+window.cancelBlogEdit = resetBlogForm;
+
+function startBlogEdit(i){
+  const c = blogCards[i]; if(!c) return;
+  blogEditIndex = i;
+  document.getElementById('blHeadline').value = c.headline || '';
+  document.getElementById('blParagraph').value = c.paragraph || '';
+  document.getElementById('blCategory').value = c.category || '';
+  document.getElementById('blSort').value = (c.sort === undefined || c.sort === null) ? '' : c.sort;
+  document.getElementById('blUrl').value = c.url || '';
+  document.getElementById('blUrl').disabled = (c.source === 'static');
+  const inList = BLOG_IMAGES.indexOf(c.image) > -1;
+  document.getElementById('blImageSel').value = inList ? c.image : '';
+  document.getElementById('blImageTxt').value = inList ? '' : (c.image || '');
+  document.getElementById('blFormTitle').textContent = 'Edit Blog Card';
+  document.getElementById('blSaveLabel').textContent = 'Update Blog Card';
+  document.getElementById('blCancelBtn').hidden = false;
+  document.getElementById('blHeadline').scrollIntoView({ behavior:'smooth', block:'center' });
+  document.getElementById('blHeadline').focus();
+}
+
+window.saveBlogCard = async function(){
+  const headline = blogVal('blHeadline'), paragraph = blogVal('blParagraph'), category = blogVal('blCategory');
+  const url = blogVal('blUrl'), imgTxt = blogVal('blImageTxt'), image = imgTxt || document.getElementById('blImageSel').value;
+  const sortRaw = blogVal('blSort');
+  if(!headline){ showToast('⚠ Headline is required'); return; }
+  if(!paragraph){ showToast('⚠ Paragraph is required'); return; }
+  if(!url || !blogSafeUrl(url)){ showToast('⚠ Page URL must start with / (for example /blog/my-page) or https://'); return; }
+  if(image && !blogImgValid(image)){ showToast('⚠ Image must be a file name like my-post.webp, a path starting with /, or an https:// URL'); return; }
+  if(sortRaw !== '' && !isFinite(Number(sortRaw))){ showToast('⚠ Sort order must be a number'); return; }
+  const key = blogKey(url);
+  if(blogCards.some((c,i) => i !== blogEditIndex && blogKey(c.url) === key)){ showToast('⚠ A card with this URL already exists. Edit that one instead.'); return; }
+  const editing = blogEditIndex > -1 ? blogCards[blogEditIndex] : null;
+  const sort = sortRaw !== '' ? Number(sortRaw) : (blogCards.length ? Math.min.apply(null, blogCards.map(c => parseFloat(c.sort) || 0)) - 1 : 0);
+  const card = { headline, paragraph, category, url, sort, image: image || '', hidden: editing ? !!editing.hidden : false, source: editing ? (editing.source || 'admin') : 'admin' };
+  const next = blogCards.slice();
+  if(editing) next[blogEditIndex] = card; else next.push(card);
+  const btn = document.getElementById('blSaveBtn'); btn.disabled = true;
+  const ok = await persistBlogCards(next);
+  btn.disabled = false;
+  if(ok){ showToast(editing ? 'Blog card updated' : 'Blog card saved'); resetBlogForm(); }
+};
+
+window.loadCurrentBlogs = async function(){
+  let html;
+  try{
+    const r = await fetch('/blog/', { cache:'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    html = await r.text();
+  }catch(e){ showToast('⚠ Could not read /blog: ' + e.message); return; }
+  const found = Array.from(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.blog-grid .blog-card')).map((c,i) => {
+    const a = c.querySelector('h3 a'), img = c.querySelector('.blog-thumb img'), tag = c.querySelector('.blog-tag'), p = c.querySelector('p');
+    const src = img ? (img.getAttribute('src') || '') : '';
+    return { headline:(a ? a.textContent : '').trim(), paragraph:(p ? p.textContent : '').trim(), category:(tag ? tag.textContent : '').trim(),
+             url:(a ? a.getAttribute('href') : '') || '', image: /^https?:\/\//i.test(src) ? src : src.split('/').pop(),
+             sort:i, hidden:false, source:'static' };
+  }).filter(c => c.headline && blogSafeUrl(c.url));
+  if(!found.length){ showToast('⚠ No cards found on /blog'); return; }
+  const have = new Set(blogCards.map(c => blogKey(c.url)));
+  const add = found.filter(f => !have.has(blogKey(f.url)));
+  if(!add.length){ showToast('All ' + found.length + ' current blogs are already loaded'); return; }
+  if(!confirm('Copy ' + add.length + ' card' + (add.length>1?'s':'') + ' from /blog into this list?\nCards you have already saved will not be changed.')) return;
+  if(await persistBlogCards(blogCards.concat(add))) showToast('Loaded ' + add.length + ' blog card' + (add.length>1?'s':''));
+};
+
+document.getElementById('blBody').addEventListener('click', async function(e){
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const i = parseInt(b.dataset.i, 10), c = blogCards[i]; if(!c) return;
+  if(b.dataset.act === 'edit'){ startBlogEdit(i); return; }
+  if(b.dataset.act === 'show'){
+    const next = blogCards.slice(); next[i] = Object.assign({}, c, { hidden:false });
+    if(await persistBlogCards(next)) showToast('Card is live again');
+    return;
+  }
+  if(b.dataset.act === 'del'){
+    if(c.source === 'static'){
+      if(!confirm('Hide this card from /blog?\nThe original card stays in the site files and you can show it again later.')) return;
+      const next = blogCards.slice(); next[i] = Object.assign({}, c, { hidden:true });
+      if(await persistBlogCards(next)) showToast('Card hidden from /blog');
+    } else {
+      if(!confirm('Delete this blog card?')) return;
+      const next = blogCards.filter((x,k) => k !== i);
+      if(blogEditIndex === i) resetBlogForm();
+      if(await persistBlogCards(next)) showToast('Blog card deleted');
+    }
+  }
+});
+initBlogForm();
+
+// ─────────────────────────────────────────
+// DELETE
+// ─────────────────────────────────────────
+window.deleteBooking = async function(id){
+  if(!confirm('Delete this booking?')) return;
+  await deleteDocument('bookings', id);
+  showToast('Booking deleted');
+  refreshAll(false);
+};
+window.deleteRoute = async function(id){
+  if(!confirm('Delete this route inquiry?')) return;
+  await deleteDocument('routeInquiries', id);
+  showToast('Route inquiry deleted');
+  refreshAll(false);
+};
+window.deleteRound = async function(id){
+  if(!confirm('Delete this round trip request?')) return;
+  await deleteDocument('roundTripRequests', id);
+  showToast('Round trip request deleted');
+  refreshAll(false);
+};
+window.deleteTripDarshanBooking = async function(id){
+  if(!confirm('Delete this Trip Darshan booking?')) return;
+  await deleteDocument('tripDarshanBookings', id);
+  showToast('Trip Darshan booking deleted');
+  refreshAll(false);
+};
+
+window.clearAll = async function(type){
+  if(!confirm('This will permanently delete the selected records. Continue?')) return;
+  const jobs = [];
+  if(type==='bookings'||type==='all')   jobs.push(...bookingsCache.map(b=>deleteDocument('bookings', b.id)));
+  if(type==='routes'  ||type==='all')   jobs.push(...routesCache.map(r=>deleteDocument('routeInquiries', r.id)));
+  if(type==='roundtrip'||type==='all')  jobs.push(...roundCache.map(r=>deleteDocument('roundTripRequests', r.id)));
+  if(type==='tripdarshanbookings'||type==='all') jobs.push(...tripDarshanBookingsCache.map(r=>deleteDocument('tripDarshanBookings', r.id)));
+  await Promise.all(jobs);
+  showToast('Records cleared');
+  refreshAll(false);
+};
+
+// ─────────────────────────────────────────
+// STATS / TICKER
+// ─────────────────────────────────────────
+function updateStats(){
+  document.getElementById('stat-total').textContent  = bookingsCache.length;
+  document.getElementById('stat-routes').textContent = routesCache.length;
+  document.getElementById('stat-round').textContent  = roundCache.length;
+  document.getElementById('stat-all').textContent    = bookingsCache.length + routesCache.length + roundCache.length;
+  document.getElementById('navCountBookings').textContent = bookingsCache.length;
+  document.getElementById('navCountRoutes').textContent   = routesCache.length;
+  document.getElementById('navCountRound').textContent    = roundCache.length;
+  document.getElementById('navCountRoutePricing').textContent = routePricingCache.length;
+document.getElementById('navCountRoundTripPricing').textContent = roundTripRatesCache.length;
+document.getElementById('navCountTripDarshan').textContent = tripDarshanCache.length;
+document.getElementById('navCountTripDarshanBookings').textContent = tripDarshanBookingsCache.length;
+}
+
+function updateTicker(){
+  const latest = bookingsCache[0];
+  const msgEl  = document.getElementById('tickerMsg');
+  const timeEl = document.getElementById('tickerTime');
+  if(latest){
+    msgEl.innerHTML = `Latest: <b>${esc(latest.name||'Unknown')}</b> — ${esc(latest.pickup||'?')} → ${esc(latest.destination||'?')} (${esc(latest.trip||'—')})`;
+    timeEl.textContent = fmtDate(latest.received);
+  } else {
+    msgEl.textContent = 'No bookings yet — waiting for the first request.';
+    timeEl.textContent = '';
+  }
+}
+
+// ─────────────────────────────────────────
+// RENDER: DASHBOARD RECENT
+// ─────────────────────────────────────────
+function renderRecent(){
+  const tbody = document.getElementById('recentBookingsBody');
+  const data  = bookingsCache.slice(0,5);
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty-icon">📭</div>No bookings yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(b => `
+    <tr class="data-row">
+      <td><a class="call-link" href="tel:${esc(b.mobile)}">${esc(b.mobile)}</a></td>
+      <td>${esc(b.pickup)}</td>
+      <td>${esc(b.destination)}</td>
+      <td>${esc(b.date)} ${esc(b.time||'')}</td>
+      <td><span class="tag ${tripTag(b.trip)}">${esc(b.trip)}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ─────────────────────────────────────────
+// RENDER: BOOKINGS
+// ─────────────────────────────────────────
+window.renderBookings = function(){
+  const q = (document.getElementById('bookSearch').value||'').toLowerCase();
+  const f = document.getElementById('bookFilter').value;
+  let data = bookingsCache;
+  if(q) data = data.filter(b => ((b.name||'')+(b.mobile||'')+(b.pickup||'')+(b.destination||'')).toLowerCase().includes(q));
+  if(f) data = data.filter(b => b.trip === f);
+
+  document.getElementById('bookCount').textContent = data.length + ' record(s)';
+  const tbody = document.getElementById('bookingsBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-icon">📭</div>No bookings found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(b => `
+    <tr class="data-row">
+      <td><a class="call-link" href="tel:${esc(b.mobile)}">${esc(b.mobile)}</a></td>
+      <td>${esc(b.pickup)}</td>
+      <td>${esc(b.destination)}</td>
+      <td style="white-space:nowrap">${esc(b.date)}<br><small style="color:var(--mute)">${esc(b.time||'')}</small></td>
+      <td><span class="tag ${tripTag(b.trip)}">${esc(b.trip)}</span></td>
+      <td style="white-space:nowrap;color:var(--mute);font-size:12px">${fmtDate(b.received)}</td>
+      <td><button class="del-btn" onclick="deleteBooking('${b.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>
+  `).join('');
+};
+
+// ─────────────────────────────────────────
+// RENDER: ROUTES
+// ─────────────────────────────────────────
+window.renderRoutes = function(){
+  const q = (document.getElementById('routeSearch').value||'').toLowerCase();
+  let data = routesCache;
+  if(q) data = data.filter(r => ((r.route||'')+(r.mobile||'')).toLowerCase().includes(q));
+  document.getElementById('routeCount').textContent = data.length + ' record(s)';
+  const tbody = document.getElementById('routesBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty-icon">🗺️</div>No route inquiries yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(r => `
+    <tr class="data-row">
+      <td><strong>${esc(r.route)}</strong></td>
+      <td><a class="call-link" href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a></td>
+      <td>₹${esc(r.sedan)}</td>
+      <td>₹${esc(r.suv)}</td>
+      <td style="color:var(--mute);font-size:12px">${fmtDate(r.received)}</td>
+      <td><button class="del-btn" onclick="deleteRoute('${r.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>
+  `).join('');
+};
+
+// ─────────────────────────────────────────
+// RENDER: ROUND TRIPS
+// ─────────────────────────────────────────
+window.renderRound = function(){
+  const q = (document.getElementById('roundSearch').value||'').toLowerCase();
+  let data = roundCache;
+  if(q) data = data.filter(r => ((r.car||'')+(r.mobile||'')).toLowerCase().includes(q));
+  document.getElementById('roundCount').textContent = data.length + ' record(s)';
+  const tbody = document.getElementById('roundBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty-icon">🔄</div>No round trip requests yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(r => `
+    <tr class="data-row">
+      <td><strong>${esc(r.car)}</strong></td>
+      <td>₹${esc(r.rate)}/KM</td>
+      <td><a class="call-link" href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a></td>
+      <td style="color:var(--mute);font-size:12px">${fmtDate(r.received)}</td>
+      <td><button class="del-btn" onclick="deleteRound('${r.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>
+  `).join('');
+};
+
+// ─────────────────────────────────────────
+// RENDER: TRIP DARSHAN BOOKINGS
+// ─────────────────────────────────────────
+window.renderTripDarshanBookings = function(){
+  const q = (document.getElementById('tdbSearch').value||'').toLowerCase();
+  let data = tripDarshanBookingsCache;
+  if(q) data = data.filter(r => ((r.package||'')+(r.mobile||'')+(r.route||'')).toLowerCase().includes(q));
+  document.getElementById('tdbCount').textContent = data.length + ' record(s)';
+  const tbody = document.getElementById('tdbBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-icon">🏔️</div>No Trip Darshan bookings yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(r => `
+    <tr class="data-row">
+      <td><strong>${esc(r.package)}</strong></td>
+      <td>${esc(r.route)}</td>
+      <td>₹${esc(r.price)}</td>
+      <td><a class="call-link" href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a></td>
+      <td style="white-space:nowrap">${esc(r.date)}<br><small style="color:var(--mute)">${esc(r.time||'')}</small></td>
+      <td style="color:var(--mute);font-size:12px">${fmtDate(r.received)}</td>
+      <td><button class="del-btn" onclick="deleteTripDarshanBooking('${r.id}')"><i class="fas fa-trash"></i></button></td>
+    </tr>
+  `).join('');
+};
+
+// ─────────────────────────────────────────
+// RENDER: ROUTES & PRICING
+// ─────────────────────────────────────────
+window.renderRoutePricing = function(){
+  const q = (document.getElementById('rpSearch').value||'').toLowerCase();
+  let data = routePricingCache;
+  if(q) data = data.filter(r => (r.name||'').toLowerCase().includes(q));
+  document.getElementById('rpCount').textContent = data.length + ' route(s)';
+  const tbody = document.getElementById('rpBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><div class="empty-icon">🗺️</div>No routes added yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(r => `
+    <tr class="data-row">
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>₹${esc(r.sedan)}</td>
+      <td>₹${esc(r.suv)}</td>
+      <td style="color:var(--mute);font-size:12px">${esc(r.image)}</td>
+      <td>
+        <button class="del-btn" style="border-color:rgba(255,180,0,0.3);color:var(--amber);margin-right:6px;" onclick="openRouteModal('${r.id}')"><i class="fas fa-pen"></i></button>
+        <button class="del-btn" onclick="deleteRoutePricing('${r.id}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+};
+
+
+window.openRouteModal = function(id){
+  const modal = document.getElementById('routeModal');
+  const title = document.getElementById('routeModalTitle');
+  window._editingRouteId = id || null;
+  if(id){
+    const r = routePricingCache.find(x => x.id === id);
+    title.textContent = 'Edit Route';
+    document.getElementById('rmName').value  = r ? r.name  : '';
+    document.getElementById('rmSedan').value = r ? r.sedan : '';
+    document.getElementById('rmSuv').value   = r ? r.suv   : '';
+    document.getElementById('rmImage').value = r ? r.image : '';
+  } else {
+    title.textContent = 'Add Route';
+    document.getElementById('rmName').value  = '';
+    document.getElementById('rmSedan').value = '';
+    document.getElementById('rmSuv').value   = '';
+    document.getElementById('rmImage').value = '';
+  }
+  modal.style.display = 'flex';
+};
+
+window.closeRouteModal = function(){
+  document.getElementById('routeModal').style.display = 'none';
+};
+
+window.saveRoutePricing = async function(){
+  const name  = document.getElementById('rmName').value.trim();
+  const sedan = document.getElementById('rmSedan').value.trim();
+  const suv   = document.getElementById('rmSuv').value.trim();
+  const image = document.getElementById('rmImage').value.trim();
+
+  if(!name || !sedan || !suv){
+    showToast('Please fill in route name, sedan price and SUV price');
+    return;
+  }
+
+  try{
+    if(window._editingRouteId){
+      await updateDocument('routes', window._editingRouteId, { name, sedan, suv, image });
+      showToast('Route updated');
+    } else {
+      await saveDocument('routes', { name, sedan, suv, image, order: Date.now() });
+      showToast('Route added');
+    }
+    closeRouteModal();
+    refreshAll(false);
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not save route: ' + (e.message||'check Firestore rules'));
+  }
+};
+
+window.deleteRoutePricing = async function(id){
+  if(!confirm('Delete this route?')) return;
+  await deleteDocument('routes', id);
+  showToast('Route deleted');
+  refreshAll(false);
+};
+
+// ─────────────────────────────────────────
+// RENDER: ROUND TRIP PRICING
+// ─────────────────────────────────────────
+window.renderRoundTripPricing = function(){
+  const q = (document.getElementById('rtpSearch').value||'').toLowerCase();
+  let data = roundTripRatesCache;
+  if(q) data = data.filter(r => (r.name||'').toLowerCase().includes(q));
+  document.getElementById('rtpCount').textContent = data.length + ' vehicle(s)';
+  const tbody = document.getElementById('rtpBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7"><div class="empty-icon">🚗</div>No round trip vehicles added yet</td></tr>`;
+    return;
+  }
+  const themeLabel = { ertiga:'Gold', sedan:'Blue', crysta:'Teal' };
+  tbody.innerHTML = data.map(r => `
+    <tr class="data-row">
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>₹${esc(r.rate)}/km</td>
+      <td>${esc(r.persons)}</td>
+      <td>${esc(r.bags)}</td>
+      <td>${r.badge ? `<span class="tag tag-amber">${esc(r.badge)}</span>` : '—'}</td>
+      <td>${themeLabel[r.theme] || 'Gold'}</td>
+      <td>
+        <button class="del-btn" style="border-color:rgba(255,180,0,0.3);color:var(--amber);margin-right:6px;" onclick="openRtRateModal('${r.id}')"><i class="fas fa-pen"></i></button>
+        <button class="del-btn" onclick="deleteRtRate('${r.id}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+};
+
+window.openRtRateModal = function(id){
+  const modal = document.getElementById('rtRateModal');
+  const title = document.getElementById('rtRateModalTitle');
+  window._editingRtRateId = id || null;
+  if(id){
+    const r = roundTripRatesCache.find(x => x.id === id);
+    title.textContent = 'Edit Vehicle';
+    document.getElementById('rtrName').value     = r ? r.name     : '';
+    document.getElementById('rtrRate').value     = r ? r.rate     : '';
+    document.getElementById('rtrPersons').value  = r ? r.persons  : '';
+    document.getElementById('rtrBags').value     = r ? r.bags     : '';
+    document.getElementById('rtrImage').value    = r ? r.image    : '';
+    document.getElementById('rtrBadge').value    = r ? r.badge    : '';
+    document.getElementById('rtrTheme').value    = r ? (r.theme||'ertiga') : 'ertiga';
+    document.getElementById('rtrFeatures').value = r ? r.features : '';
+  } else {
+    title.textContent = 'Add Vehicle';
+    document.getElementById('rtrName').value     = '';
+    document.getElementById('rtrRate').value     = '';
+    document.getElementById('rtrPersons').value  = '';
+    document.getElementById('rtrBags').value     = '';
+    document.getElementById('rtrImage').value    = '';
+    document.getElementById('rtrBadge').value    = '';
+    document.getElementById('rtrTheme').value    = 'ertiga';
+    document.getElementById('rtrFeatures').value = '';
+  }
+  modal.style.display = 'flex';
+};
+
+window.closeRtRateModal = function(){
+  document.getElementById('rtRateModal').style.display = 'none';
+};
+
+window.saveRtRate = async function(){
+  const name     = document.getElementById('rtrName').value.trim();
+  const rate     = document.getElementById('rtrRate').value.trim();
+  const persons  = document.getElementById('rtrPersons').value.trim();
+  const bags     = document.getElementById('rtrBags').value.trim();
+  const image    = document.getElementById('rtrImage').value.trim();
+  const badge    = document.getElementById('rtrBadge').value.trim();
+  const theme    = document.getElementById('rtrTheme').value;
+  const features = document.getElementById('rtrFeatures').value.trim();
+
+  if(!name || !rate || !persons || !bags){
+    showToast('Please fill in vehicle name, rate, persons and bags');
+    return;
+  }
+
+  try{
+    if(window._editingRtRateId){
+      await updateDocument('roundTripRates', window._editingRtRateId, { name, rate, persons, bags, image, badge, theme, features });
+      showToast('Vehicle updated');
+    } else {
+      await saveDocument('roundTripRates', { name, rate, persons, bags, image, badge, theme, features, order: Date.now() });
+      showToast('Vehicle added');
+    }
+    closeRtRateModal();
+    refreshAll(false);
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not save vehicle: ' + (e.message||'check Firestore rules'));
+  }
+};
+
+window.deleteRtRate = async function(id){
+  if(!confirm('Delete this vehicle from round trip pricing?')) return;
+  await deleteDocument('roundTripRates', id);
+  showToast('Vehicle deleted');
+  refreshAll(false);
+};
+
+// ─────────────────────────────────────────
+// RENDER: TRIP DARSHAN PACKAGES
+// ─────────────────────────────────────────
+window.renderTripDarshan = function(){
+  const q = (document.getElementById('tdSearch').value||'').toLowerCase();
+  let data = tripDarshanCache;
+  if(q) data = data.filter(r => (r.title||'').toLowerCase().includes(q));
+  document.getElementById('tdCount').textContent = data.length + ' package(s)';
+  const tbody = document.getElementById('tdBody');
+  if(!data.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6"><div class="empty-icon">🗺️</div>No trip darshan packages added yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(r => `
+    <tr class="data-row">
+      <td><strong>${esc(r.title)}</strong></td>
+      <td>${esc(r.route)}</td>
+      <td>₹${esc(r.price)}</td>
+      <td>${esc(r.badge)}</td>
+      <td>${esc(r.distance)}</td>
+      <td>
+        <button class="del-btn" style="border-color:rgba(255,180,0,0.3);color:var(--amber);margin-right:6px;" onclick="openTripDarshanModal('${r.id}')"><i class="fas fa-pen"></i></button>
+        <button class="del-btn" onclick="deleteTripDarshan('${r.id}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join('');
+};
+
+window.openTripDarshanModal = function(id){
+  const modal = document.getElementById('tripDarshanModal');
+  const title = document.getElementById('tripDarshanModalTitle');
+  window._editingTripDarshanId = id || null;
+  const r = id ? tripDarshanCache.find(x => x.id === id) : null;
+  title.textContent = id ? 'Edit Package' : 'Add Package';
+  document.getElementById('tdTitle').value      = r ? r.title      : '';
+  document.getElementById('tdRoute').value      = r ? r.route      : '';
+  document.getElementById('tdImage').value      = r ? r.image      : '';
+  document.getElementById('tdPrice').value      = r ? r.price      : '';
+  document.getElementById('tdBadge').value      = r ? r.badge      : '';
+  document.getElementById('tdDuration').value   = r ? r.duration   : '';
+  document.getElementById('tdDistance').value   = r ? r.distance   : '';
+  document.getElementById('tdInclusions').value = r ? r.inclusions : '';
+  document.getElementById('tdBestFor').value    = r ? r.bestFor    : '';
+  document.getElementById('tdItinerary').value  = r ? r.itinerary  : '';
+  modal.style.display = 'flex';
+};
+
+window.closeTripDarshanModal = function(){
+  document.getElementById('tripDarshanModal').style.display = 'none';
+};
+
+window.saveTripDarshan = async function(){
+  const title      = document.getElementById('tdTitle').value.trim();
+  const route      = document.getElementById('tdRoute').value.trim();
+  const image      = document.getElementById('tdImage').value.trim();
+  const price      = document.getElementById('tdPrice').value.trim();
+  const badge      = document.getElementById('tdBadge').value.trim();
+  const duration   = document.getElementById('tdDuration').value.trim();
+  const distance   = document.getElementById('tdDistance').value.trim();
+  const inclusions = document.getElementById('tdInclusions').value.trim();
+  const bestFor    = document.getElementById('tdBestFor').value.trim();
+  const itinerary  = document.getElementById('tdItinerary').value.trim();
+
+  if(!title || !route || !price){
+    showToast('Please fill in title, route and price');
+    return;
+  }
+
+  const data = { title, route, image, price, badge, duration, distance, inclusions, bestFor, itinerary };
+
+  try{
+    if(window._editingTripDarshanId){
+      await updateDocument('tripDarshan', window._editingTripDarshanId, data);
+      showToast('Package updated');
+    } else {
+      await saveDocument('tripDarshan', { ...data, order: Date.now() });
+      showToast('Package added');
+    }
+    closeTripDarshanModal();
+    refreshAll(false);
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not save package: ' + (e.message||'check Firestore rules'));
+  }
+};
+
+window.deleteTripDarshan = async function(id){
+  if(!confirm('Delete this trip darshan package?')) return;
+  await deleteDocument('tripDarshan', id);
+  showToast('Package deleted');
+  refreshAll(false);
+};
+
+// ─────────────────────────────────────────
+// BULK RATE ADJUST
+// ─────────────────────────────────────────
+window._bulkAdjustTarget = null;
+
+window.openBulkAdjustModal = function(target){
+  window._bulkAdjustTarget = target; // 'routes' or 'roundtrip'
+  const title = document.getElementById('bulkAdjustTitle');
+  const sub   = document.getElementById('bulkAdjustSub');
+  const fieldsWrap = document.getElementById('baFieldsWrap');
+
+  document.getElementById('baValue').value = '';
+  document.getElementById('baDirection').value = 'increase';
+  document.getElementById('baMethod').value = 'percent';
+  updateBaValueLabel();
+
+  if(target === 'routes'){
+    if(!routePricingCache.length){ showToast('No routes to adjust'); return; }
+    title.textContent = 'Bulk Adjust Route Prices';
+    sub.textContent = `This will update all ${routePricingCache.length} route(s) currently in the table.`;
+    fieldsWrap.style.display = 'block';
+  } else {
+    if(!roundTripRatesCache.length){ showToast('No vehicles to adjust'); return; }
+    title.textContent = 'Bulk Adjust Round Trip Rates';
+    sub.textContent = `This will update all ${roundTripRatesCache.length} vehicle(s) currently in the table.`;
+    fieldsWrap.style.display = 'none';
+  }
+  document.getElementById('bulkAdjustModal').style.display = 'flex';
+};
+
+window.closeBulkAdjustModal = function(){
+  document.getElementById('bulkAdjustModal').style.display = 'none';
+};
+
+window.updateBaValueLabel = function(){
+  const method = document.getElementById('baMethod').value;
+  document.getElementById('baValueLabel').textContent = method === 'percent' ? 'Value (%)' : 'Value (₹)';
+};
+
+function computeAdjusted(oldVal, direction, method, value){
+  const n = parseFloat(oldVal);
+  if(isNaN(n)) return oldVal;
+  let result;
+  if(method === 'percent'){
+    result = direction === 'increase' ? n * (1 + value/100) : n * (1 - value/100);
+  } else {
+    result = direction === 'increase' ? n + value : n - value;
+  }
+  return Math.max(0, Math.round(result));
+}
+
+window.applyBulkAdjust = async function(){
+  const direction = document.getElementById('baDirection').value;
+  const method    = document.getElementById('baMethod').value;
+  const value     = parseFloat(document.getElementById('baValue').value);
+
+  if(isNaN(value) || value <= 0){
+    showToast('Please enter a valid positive value');
+    return;
+  }
+
+  const target = window._bulkAdjustTarget;
+  const btn = document.querySelector('#bulkAdjustModal .login-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> &nbsp;Applying…';
+
+  try{
+    if(target === 'routes'){
+      const applySedan = document.getElementById('baApplySedan').checked;
+      const applySuv   = document.getElementById('baApplySuv').checked;
+      if(!applySedan && !applySuv){
+        showToast('Select at least Sedan or SUV to adjust');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check"></i> &nbsp;Apply to All';
+        return;
+      }
+
+      // Snapshot original values BEFORE changing anything
+      const snapshot = routePricingCache.map(r => ({ id: r.id, sedan: r.sedan, suv: r.suv }));
+      saveSnapshot('routes', snapshot);
+
+      const jobs = routePricingCache.map(r => {
+        const updates = {};
+        if(applySedan) updates.sedan = String(computeAdjusted(r.sedan, direction, method, value));
+        if(applySuv)   updates.suv   = String(computeAdjusted(r.suv, direction, method, value));
+        return updateDocument('routes', r.id, updates);
+      });
+      await Promise.all(jobs);
+      showToast(`Updated ${routePricingCache.length} route(s)`);
+    } else {
+      // Snapshot original values BEFORE changing anything
+      const snapshot = roundTripRatesCache.map(r => ({ id: r.id, rate: r.rate }));
+      saveSnapshot('roundtrip', snapshot);
+
+      const jobs = roundTripRatesCache.map(r => {
+        const newRate = computeAdjusted(r.rate, direction, method, value);
+        return updateDocument('roundTripRates', r.id, { rate: String(newRate) });
+      });
+      await Promise.all(jobs);
+      showToast(`Updated ${roundTripRatesCache.length} vehicle(s)`);
+    }
+    closeBulkAdjustModal();
+    refreshAll(false);
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not apply bulk update: ' + (e.message||'check Firestore rules'));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-check"></i> &nbsp;Apply to All';
+  }
+};
+
+// ─────────────────────────────────────────
+// SNAPSHOT / REVERT (undo last bulk adjustment)
+// ─────────────────────────────────────────
+function snapshotKey(target){
+  return `moksh_bulk_snapshot_${target}`;
+}
+
+function saveSnapshot(target, records){
+  localStorage.setItem(snapshotKey(target), JSON.stringify({
+    timestamp: Date.now(),
+    records
+  }));
+  updateRevertButtons();
+}
+
+function clearSnapshot(target){
+  localStorage.removeItem(snapshotKey(target));
+  updateRevertButtons();
+}
+
+function updateRevertButtons(){
+  const routesBtn = document.getElementById('revertBtnRoutes');
+  const roundBtn  = document.getElementById('revertBtnRoundtrip');
+  routesBtn.style.display = localStorage.getItem(snapshotKey('routes')) ? 'flex' : 'none';
+  roundBtn.style.display  = localStorage.getItem(snapshotKey('roundtrip')) ? 'flex' : 'none';
+}
+
+window.revertBulkAdjust = async function(target){
+  const raw = localStorage.getItem(snapshotKey(target));
+  if(!raw){ showToast('No previous adjustment to revert'); return; }
+
+  const snapshot = JSON.parse(raw);
+  const ageMins = Math.round((Date.now() - snapshot.timestamp) / 60000);
+  const label = target === 'routes' ? 'route prices' : 'round trip rates';
+
+  if(!confirm(`Revert ${label} back to what they were before your last bulk adjustment (made ${ageMins} min ago)? This restores the original values.`)) return;
+
+  try{
+    const jobs = snapshot.records.map(r => {
+      if(target === 'routes'){
+        return updateDocument('routes', r.id, { sedan: r.sedan, suv: r.suv });
+      } else {
+        return updateDocument('roundTripRates', r.id, { rate: r.rate });
+      }
+    });
+    await Promise.all(jobs);
+    clearSnapshot(target);
+    showToast(`Reverted ${snapshot.records.length} record(s) to original values`);
+    refreshAll(false);
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not revert: ' + (e.message||'check Firestore rules'));
+  }
+};
+
+// ─────────────────────────────────────────
+// EXPORT CSV
+// ─────────────────────────────────────────
+window.exportCSV = function(type){
+  const rows = [];
+  if(type==='bookings'||type==='all'){
+    rows.push(['--- BOOKINGS ---']);
+    rows.push(['Mobile','Pickup','Destination','Date','Time','Trip','Received']);
+    bookingsCache.forEach(b => rows.push([b.mobile,b.pickup,b.destination,b.date,b.time,b.trip,fmtDate(b.received)]));
+  }
+  if(type==='routes'||type==='all'){
+    rows.push([]); rows.push(['--- ROUTE INQUIRIES ---']);
+    rows.push(['Route','Mobile','Sedan Price','SUV Price','Received']);
+    routesCache.forEach(r => rows.push([r.route,r.mobile,'₹'+r.sedan,'₹'+r.suv,fmtDate(r.received)]));
+  }
+  if(type==='roundtrip'||type==='all'){
+    rows.push([]); rows.push(['--- ROUND TRIPS ---']);
+    rows.push(['Vehicle','Rate/KM','Mobile','Received']);
+    roundCache.forEach(r => rows.push([r.car,r.rate,r.mobile,fmtDate(r.received)]));
+  }
+  if(type==='tripdarshanbookings'||type==='all'){
+    rows.push([]); rows.push(['--- TRIP DARSHAN BOOKINGS ---']);
+    rows.push(['Package','Route','Price','Mobile','Date','Time','Received']);
+    tripDarshanBookingsCache.forEach(r => rows.push([r.package,r.route,'₹'+r.price,r.mobile,r.date,r.time,fmtDate(r.received)]));
+  }
+  const csv = rows.map(r => r.map(c => `"${(c||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `moksh_dispatch_${type}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('CSV exported');
+};
+
+// ─────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────
+function esc(s){
+  if(s === undefined || s === null) return '—';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function tripTag(trip){
+  if(trip === 'One Way') return 'tag-blue';
+  if(trip === 'Round Trip') return 'tag-teal';
+  return 'tag-amber';
+}
+function fmtDate(ts){
+  if(!ts) return '—';
+  try{
+    const d = ts.toDate ? ts.toDate() : new Date(ts);
+    return d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return '—'; }
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+window.showPage = function(name, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles = {dashboard:'Dashboard',bookings:'Bookings',routes:'Route Inquiries',roundtrip:'Round Trip Requests',routepricing:'Routes & Pricing',roundtrippricing:'Round Trip Pricing',tripdarshan:'Trip Darshan Packages',tripdarshanbookings:'Trip Darshan Bookings',blogs:'Blogs',settings:'Settings'};
+  document.getElementById('pageTitle').textContent = titles[name]||name;
+  const _crumb = document.getElementById('crumbCurrent'); if(_crumb) _crumb.textContent = titles[name]||name;
+  const _am = document.getElementById('adminMenu'); if(_am) _am.classList.remove('open');
+  document.getElementById('sidebar').classList.remove('open');
+};
+
+window.toggleSidebar = function(){
+  if(window.matchMedia('(min-width: 992px)').matches){
+    document.body.classList.toggle('sb-collapsed');
+  } else {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+};
+
+document.getElementById('routeModal').addEventListener('click', function(e){
+  if(e.target === this) closeRouteModal();
+});
+
+document.getElementById('rtRateModal').addEventListener('click', function(e){
+  if(e.target === this) closeRtRateModal();
+});
+
+document.getElementById('tripDarshanModal').addEventListener('click', function(e){
+  if(e.target === this) closeTripDarshanModal();
+});
+
+// live ticker clock-style refresh of "time ago" feel
+setInterval(()=>{ if(bookingsCache.length) updateTicker(); }, 30000);
+</script>
+
+<script type="module" src="js/seo-admin.js"></script>
+
+<script>
+window.toggleAdminMenu = function(e){ if(e) e.stopPropagation(); var m=document.getElementById('adminMenu'); if(m) m.classList.toggle('open'); };
+document.addEventListener('click', function(e){ var m=document.getElementById('adminMenu'); if(m && !m.contains(e.target)) m.classList.remove('open'); });
+</script>
+</body>
+</html>
